@@ -1,3132 +1,490 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
-
-<title>Dashboard SIPANTAS</title>
-
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard SIPANTAS — Hasil Survei Kepuasan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
 <style>
-
-/* ============================================================
-   ROOT
-   ============================================================ */
-
-:root{
-
-  --green:#166534;
-  --green2:#22c55e;
-  --green3:#dcfce7;
-
-  --dark:#10251a;
-
-  --blue:#2563eb;
-  --orange:#f59e0b;
-  --red:#dc2626;
-
-  --bg:#f4f7f5;
-  --card:#ffffff;
-
-  --text:#17211b;
-  --muted:#6b7280;
-
-  --border:#e5e7eb;
-
-  --shadow:
-    0 10px 30px rgba(15,23,42,.06);
-
-  --radius:20px;
-
-}
-
-
-/* ============================================================
-   RESET
-   ============================================================ */
-
-*{
-  box-sizing:border-box;
-}
-
-
-body{
-
-  margin:0;
-
-  font-family:
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
-
-  background:var(--bg);
-
-  color:var(--text);
-
-}
-
-
-button{
-
-  font:inherit;
-
-}
-
-
-/* ============================================================
-   HEADER
-   ============================================================ */
-
-.header{
-
-  background:
-    linear-gradient(
-      135deg,
-      #0f3d23 0%,
-      #166534 55%,
-      #198754 100%
-    );
-
-  color:white;
-
-  padding:
-    28px 25px 70px;
-
-  position:relative;
-
-  overflow:hidden;
-
-}
-
-
-.header::before{
-
-  content:"";
-
-  position:absolute;
-
-  width:450px;
-
-  height:450px;
-
-  border-radius:50%;
-
-  background:
-    rgba(255,255,255,.06);
-
-  right:-170px;
-
-  top:-300px;
-
-}
-
-
-.header::after{
-
-  content:"";
-
-  position:absolute;
-
-  width:280px;
-
-  height:280px;
-
-  border-radius:50%;
-
-  background:
-    rgba(255,255,255,.035);
-
-  left:-150px;
-
-  bottom:-210px;
-
-}
-
-
-.header-inner{
-
-  max-width:1450px;
-
-  margin:auto;
-
-  position:relative;
-
-  z-index:2;
-
-  display:flex;
-
-  align-items:center;
-
-  justify-content:space-between;
-
-  gap:20px;
-
-}
-
-
-.brand{
-
-  display:flex;
-
-  align-items:center;
-
-  gap:15px;
-
-}
-
-
-.logo{
-
-  width:55px;
-
-  height:55px;
-
-  border-radius:17px;
-
-  background:
-    rgba(255,255,255,.13);
-
-  display:grid;
-
-  place-items:center;
-
-  font-size:28px;
-
-  border:
-    1px solid
-    rgba(255,255,255,.12);
-
-}
-
-
-.brand h1{
-
-  margin:0;
-
-  font-size:27px;
-
-  letter-spacing:-.6px;
-
-}
-
-
-.brand p{
-
-  margin:5px 0 0;
-
-  color:
-    rgba(255,255,255,.72);
-
-  font-size:13px;
-
-}
-
-
-.refresh{
-
-  border:
-    1px solid
-    rgba(255,255,255,.2);
-
-  background:
-    rgba(255,255,255,.1);
-
-  color:white;
-
-  border-radius:12px;
-
-  padding:
-    11px 16px;
-
-  cursor:pointer;
-
-  transition:.2s;
-
-}
-
-
-.refresh:hover{
-
-  background:
-    rgba(255,255,255,.18);
-
-}
-
-
-/* ============================================================
-   MAIN
-   ============================================================ */
-
-.container{
-
-  width:
-    min(1450px,calc(100% - 35px));
-
-  margin:
-    -40px auto 50px;
-
-  position:relative;
-
-  z-index:5;
-
-}
-
-
-/* ============================================================
-   STATUS
-   ============================================================ */
-
-.status{
-
-  background:white;
-
-  border:
-    1px solid var(--border);
-
-  border-radius:13px;
-
-  padding:
-    10px 14px;
-
-  display:flex;
-
-  align-items:center;
-
-  justify-content:space-between;
-
-  gap:15px;
-
-  color:var(--muted);
-
-  font-size:11px;
-
-  margin-bottom:16px;
-
-  box-shadow:
-    var(--shadow);
-
-}
-
-
-.status-left{
-
-  display:flex;
-
-  align-items:center;
-
-}
-
-
-.status-dot{
-
-  width:8px;
-
-  height:8px;
-
-  border-radius:50%;
-
-  background:#22c55e;
-
-  margin-right:7px;
-
-  box-shadow:
-    0 0 0 4px
-    rgba(34,197,94,.12);
-
-}
-
-
-/* ============================================================
-   KPI
-   ============================================================ */
-
-.kpis{
-
-  display:grid;
-
-  grid-template-columns:
-    repeat(4,1fr);
-
-  gap:16px;
-
-  margin-bottom:18px;
-
-}
-
-
-.kpi{
-
-  background:var(--card);
-
-  border:
-    1px solid var(--border);
-
-  border-radius:var(--radius);
-
-  padding:21px;
-
-  box-shadow:var(--shadow);
-
-  position:relative;
-
-  overflow:hidden;
-
-}
-
-
-.kpi::after{
-
-  content:"";
-
-  position:absolute;
-
-  width:100px;
-
-  height:100px;
-
-  border-radius:50%;
-
-  right:-40px;
-
-  bottom:-45px;
-
-  background:var(--green3);
-
-}
-
-
-.kpi-top{
-
-  display:flex;
-
-  align-items:center;
-
-  justify-content:space-between;
-
-}
-
-
-.kpi-label{
-
-  color:var(--muted);
-
-  font-size:11px;
-
-  font-weight:800;
-
-  text-transform:uppercase;
-
-  letter-spacing:.6px;
-
-}
-
-
-.kpi-icon{
-
-  width:36px;
-
-  height:36px;
-
-  border-radius:11px;
-
-  background:var(--green3);
-
-  display:grid;
-
-  place-items:center;
-
-  font-size:17px;
-
-}
-
-
-.kpi-value{
-
-  font-size:31px;
-
-  line-height:1;
-
-  font-weight:900;
-
-  color:var(--green);
-
-  margin-top:17px;
-
-}
-
-
-.kpi-note{
-
-  margin-top:7px;
-
-  font-size:11px;
-
-  color:var(--muted);
-
-}
-
-
-/* ============================================================
-   GRID
-   ============================================================ */
-
-.grid{
-
-  display:grid;
-
-  grid-template-columns:
-    repeat(12,1fr);
-
-  gap:18px;
-
-  margin-bottom:18px;
-
-}
-
-
-.card{
-
-  background:white;
-
-  border:
-    1px solid var(--border);
-
-  border-radius:var(--radius);
-
-  box-shadow:var(--shadow);
-
-  padding:22px;
-
-  min-width:0;
-
-}
-
-
-.c4{
-  grid-column:span 4;
-}
-
-.c5{
-  grid-column:span 5;
-}
-
-.c6{
-  grid-column:span 6;
-}
-
-.c7{
-  grid-column:span 7;
-}
-
-.c8{
-  grid-column:span 8;
-}
-
-.c12{
-  grid-column:span 12;
-}
-
-
-/* ============================================================
-   CARD TITLE
-   ============================================================ */
-
-.title{
-
-  margin:0;
-
-  font-size:17px;
-
-  font-weight:850;
-
-  letter-spacing:-.2px;
-
-}
-
-
-.subtitle{
-
-  margin:5px 0 19px;
-
-  color:var(--muted);
-
-  font-size:11px;
-
-}
-
-
-/* ============================================================
-   IKM CARD
-   ============================================================ */
-
-.ikm-card{
-
-  background:
-    linear-gradient(
-      145deg,
-      #0f3d23,
-      #166534
-    );
-
-  color:white;
-
-  position:relative;
-
-  overflow:hidden;
-
-}
-
-
-.ikm-card::after{
-
-  content:"";
-
-  position:absolute;
-
-  width:280px;
-
-  height:280px;
-
-  border-radius:50%;
-
-  right:-130px;
-
-  top:-100px;
-
-  background:
-    rgba(255,255,255,.07);
-
-}
-
-
-.ikm-card .subtitle{
-
-  color:
-    rgba(255,255,255,.62);
-
-}
-
-
-.ikm-number{
-
-  font-size:67px;
-
-  font-weight:950;
-
-  line-height:1;
-
-  margin:
-    25px 0 10px;
-
-  position:relative;
-
-  z-index:2;
-
-}
-
-
-.ikm-badge{
-
-  display:inline-block;
-
-  padding:
-    7px 12px;
-
-  border-radius:99px;
-
-  background:
-    rgba(255,255,255,.13);
-
-  font-size:11px;
-
-  font-weight:800;
-
-  position:relative;
-
-  z-index:2;
-
-}
-
-
-.ikm-description{
-
-  border-top:
-    1px solid
-    rgba(255,255,255,.14);
-
-  margin-top:25px;
-
-  padding-top:15px;
-
-  font-size:11px;
-
-  line-height:1.6;
-
-  color:
-    rgba(255,255,255,.62);
-
-  position:relative;
-
-  z-index:2;
-
-}
-
-
-/* ============================================================
-   ASPECT BAR
-   ============================================================ */
-
-.aspect-list{
-
-  display:flex;
-
-  flex-direction:column;
-
-  gap:17px;
-
-}
-
-
-.aspect-row{
-
-  display:grid;
-
-  grid-template-columns:
-    170px 1fr 48px;
-
-  gap:12px;
-
-  align-items:center;
-
-}
-
-
-.aspect-name{
-
-  font-size:11px;
-
-  font-weight:750;
-
-}
-
-
-.bar{
-
-  height:9px;
-
-  background:#edf2ee;
-
-  border-radius:99px;
-
-  overflow:hidden;
-
-}
-
-
-.bar-fill{
-
-  height:100%;
-
-  border-radius:99px;
-
-  background:
-    linear-gradient(
-      90deg,
-      #166534,
-      #22c55e
-    );
-
-  transition:
-    width .7s ease;
-
-}
-
-
-.score{
-
-  text-align:right;
-
-  font-size:11px;
-
-  color:var(--green);
-
-  font-weight:850;
-
-}
-
-
-/* ============================================================
-   DONUT
-   ============================================================ */
-
-.donut-area{
-
-  min-height:230px;
-
-  display:flex;
-
-  align-items:center;
-
-  justify-content:center;
-
-  gap:35px;
-
-}
-
-
-.donut{
-
-  width:160px;
-
-  height:160px;
-
-  border-radius:50%;
-
-  background:
-    conic-gradient(
-      var(--green) 0deg,
-      var(--green) 0deg,
-      #e8ece9 0deg
-    );
-
-  position:relative;
-
-  display:grid;
-
-  place-items:center;
-
-}
-
-
-.donut::after{
-
-  content:"";
-
-  position:absolute;
-
-  width:112px;
-
-  height:112px;
-
-  background:white;
-
-  border-radius:50%;
-
-}
-
-
-.donut-center{
-
-  position:relative;
-
-  z-index:2;
-
-  text-align:center;
-
-}
-
-
-.donut-number{
-
-  font-size:27px;
-
-  font-weight:950;
-
-  color:var(--green);
-
-}
-
-
-.donut-text{
-
-  font-size:9px;
-
-  color:var(--muted);
-
-  font-weight:800;
-
-  letter-spacing:.5px;
-
-}
-
-
-.legend{
-
-  display:flex;
-
-  flex-direction:column;
-
-  gap:12px;
-
-}
-
-
-.legend-row{
-
-  display:flex;
-
-  align-items:center;
-
-  gap:8px;
-
-  font-size:11px;
-
-}
-
-
-.legend-dot{
-
-  width:10px;
-
-  height:10px;
-
-  border-radius:50%;
-
-  background:var(--green);
-
-}
-
-
-.legend-dot.no{
-
-  background:#dfe5e1;
-
-}
-
-
-/* ============================================================
-   INDICATOR
-   ============================================================ */
-
-.indicators{
-
-  display:grid;
-
-  grid-template-columns:
-    1fr 1fr;
-
-  gap:
-    14px 28px;
-
-}
-
-
-.indicator{
-
-  display:grid;
-
-  grid-template-columns:
-    28px 1fr 38px;
-
-  gap:8px;
-
-  align-items:center;
-
-}
-
-
-.indicator-no{
-
-  width:25px;
-
-  height:25px;
-
-  border-radius:8px;
-
-  background:var(--green3);
-
-  color:var(--green);
-
-  display:grid;
-
-  place-items:center;
-
-  font-size:9px;
-
-  font-weight:900;
-
-}
-
-
-.indicator-name{
-
-  font-size:10px;
-
-  font-weight:700;
-
-}
-
-
-.indicator .bar{
-
-  height:5px;
-
-  margin-top:5px;
-
-}
-
-
-.indicator-score{
-
-  text-align:right;
-
-  color:var(--green);
-
-  font-size:10px;
-
-  font-weight:900;
-
-}
-
-
-/* ============================================================
-   INSIGHT
-   ============================================================ */
-
-.insights{
-
-  display:flex;
-
-  flex-direction:column;
-
-  gap:13px;
-
-}
-
-
-.insight{
-
-  border-radius:14px;
-
-  padding:17px;
-
-  background:#f0fdf4;
-
-  border:
-    1px solid #dcfce7;
-
-}
-
-
-.insight.warning{
-
-  background:#fff7ed;
-
-  border-color:#fed7aa;
-
-}
-
-
-.insight-label{
-
-  color:var(--muted);
-
-  font-size:9px;
-
-  font-weight:900;
-
-  letter-spacing:.5px;
-
-}
-
-
-.insight-value{
-
-  margin-top:7px;
-
-  font-size:15px;
-
-  font-weight:900;
-
-  line-height:1.35;
-
-}
-
-
-.insight-score{
-
-  margin-top:3px;
-
-  font-size:10px;
-
-  color:var(--muted);
-
-}
-
-
-/* ============================================================
-   TABLE
-   ============================================================ */
-
-.table-wrap{
-
-  overflow:auto;
-
-}
-
-
-table{
-
-  width:100%;
-
-  border-collapse:collapse;
-
-  font-size:11px;
-
-}
-
-
-th{
-
-  text-align:left;
-
-  padding:
-    12px 10px;
-
-  background:#f8faf9;
-
-  color:var(--muted);
-
-  font-size:9px;
-
-  text-transform:uppercase;
-
-  letter-spacing:.5px;
-
-  white-space:nowrap;
-
-}
-
-
-td{
-
-  padding:
-    12px 10px;
-
-  border-top:
-    1px solid #edf0ee;
-
-  white-space:nowrap;
-
-}
-
-
-tr:hover td{
-
-  background:#fafcfb;
-
-}
-
-
-.badge{
-
-  display:inline-block;
-
-  padding:
-    5px 9px;
-
-  border-radius:99px;
-
-  background:var(--green3);
-
-  color:var(--green);
-
-  font-size:9px;
-
-  font-weight:850;
-
-}
-
-
-.badge-no{
-
-  background:#fef2f2;
-
-  color:#b91c1c;
-
-}
-
-
-/* ============================================================
-   COMMENTS
-   ============================================================ */
-
-.comments{
-
-  display:grid;
-
-  grid-template-columns:
-    repeat(3,1fr);
-
-  gap:15px;
-
-}
-
-
-.comment-box{
-
-  border:
-    1px solid var(--border);
-
-  border-radius:15px;
-
-  overflow:hidden;
-
-}
-
-
-.comment-header{
-
-  padding:
-    14px 15px;
-
-  background:#f8faf9;
-
-  border-bottom:
-    1px solid var(--border);
-
-  font-size:11px;
-
-  font-weight:850;
-
-}
-
-
-.comment-list{
-
-  padding:10px;
-
-  max-height:250px;
-
-  overflow:auto;
-
-}
-
-
-.comment{
-
-  padding:10px;
-
-  background:#fafcfb;
-
-  border-radius:9px;
-
-  margin-bottom:7px;
-
-  font-size:10px;
-
-  line-height:1.5;
-
-  color:#4b5563;
-
-}
-
-
-.empty{
-
-  padding:20px;
-
-  text-align:center;
-
-  color:#9ca3af;
-
-  font-size:10px;
-
-}
-
-
-/* ============================================================
-   LOADING
-   ============================================================ */
-
-.loading{
-
-  position:fixed;
-
-  inset:0;
-
-  background:
-    rgba(255,255,255,.9);
-
-  backdrop-filter:
-    blur(6px);
-
-  z-index:9999;
-
-  display:flex;
-
-  align-items:center;
-
-  justify-content:center;
-
-}
-
-
-.loading-box{
-
-  text-align:center;
-
-}
-
-
-.spinner{
-
-  width:45px;
-
-  height:45px;
-
-  border:
-    4px solid #dcfce7;
-
-  border-top-color:
-    var(--green);
-
-  border-radius:50%;
-
-  animation:
-    spin .8s linear infinite;
-
-  margin:
-    0 auto 15px;
-
-}
-
-
-@keyframes spin{
-
-  to{
-    transform:rotate(360deg);
+  :root{
+    --forest:#1F4D36; --forest-dark:#14342A; --forest-soft:#2C6349;
+    --gold:#C89116; --gold-light:#E8C468; --cream:#FAF6EC; --paper:#FFFFFF;
+    --soil:#6B4423; --ink:#1C2B22; --muted:#6C7D72; --line:#E4DDC9;
+    --danger:#B3432B; --radius:16px; --shadow:0 10px 30px -14px rgba(20,52,42,.18);
   }
-
-}
-
-
-.loading-text{
-
-  font-size:13px;
-
-  font-weight:800;
-
-}
-
-
-.loading-sub{
-
-  margin-top:5px;
-
-  color:var(--muted);
-
-  font-size:10px;
-
-}
-
-
-/* ============================================================
-   ERROR
-   ============================================================ */
-
-.error-box{
-
-  display:none;
-
-  background:#fff7ed;
-
-  border:
-    1px solid #fed7aa;
-
-  color:#9a3412;
-
-  border-radius:12px;
-
-  padding:13px;
-
-  margin-bottom:18px;
-
-  font-size:11px;
-
-}
-
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
-
-@media(max-width:1050px){
-
-  .kpis{
-    grid-template-columns:
-      repeat(2,1fr);
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:
+      radial-gradient(1200px 500px at 50% -10%, rgba(200,145,22,.08), transparent 60%),
+      var(--cream);
+    color:var(--ink); font-family:'Plus Jakarta Sans', system-ui, sans-serif;
   }
+  h1,h2,h3{font-family:'Fraunces', Georgia, serif; margin:0;}
 
-  .c4,
-  .c5,
-  .c6,
-  .c7,
-  .c8{
-    grid-column:span 6;
+  header.top{
+    background:linear-gradient(180deg, var(--forest), var(--forest-dark));
+    color:#fff; padding:26px 24px 60px;
   }
-
-}
-
-
-@media(max-width:720px){
-
-  .header{
-    padding:
-      22px 16px 60px;
+  .topbar{max-width:1180px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;}
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand .mark{
+    width:38px; height:38px; border-radius:50%; background:rgba(232,196,104,.18);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
   }
-
-  .header-inner{
-    align-items:flex-start;
-    flex-direction:column;
+  .brand h1{font-size:1.25rem; font-weight:600;}
+  .brand p{margin:0; font-size:.75rem; color:var(--gold-light); text-transform:uppercase; letter-spacing:.06em;}
+  .topbar .actions{display:flex; gap:10px; align-items:center;}
+  select, .btn-refresh{
+    font-family:inherit; font-size:.85rem; border-radius:10px; border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.08); color:#fff; padding:9px 12px; cursor:pointer;
   }
+  select option{color:#1C2B22;}
+  .btn-refresh{background:var(--gold); border:none; font-weight:600; color:#2b1c00;}
+  .updated{font-size:.72rem; color:rgba(255,255,255,.65); margin-top:4px;}
 
-  .brand h1{
-    font-size:22px;
-  }
+  .wrap{max-width:1180px; margin:-40px auto 60px; padding:0 24px;}
 
-  .container{
-    width:
-      calc(100% - 20px);
-
-    margin-top:-35px;
-  }
-
-  .kpis{
-    grid-template-columns:
-      1fr 1fr;
-
-    gap:10px;
-  }
-
+  .kpi-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:22px;}
   .kpi{
-    padding:15px;
+    background:var(--paper); border-radius:var(--radius); border:1px solid var(--line);
+    box-shadow:var(--shadow); padding:20px 22px;
   }
+  .kpi .label{font-size:.78rem; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.03em;}
+  .kpi .value{font-family:'Fraunces'; font-size:2rem; font-weight:700; color:var(--forest-dark); margin-top:6px;}
+  .kpi .sub{font-size:.78rem; color:var(--muted); margin-top:4px;}
+  .badge{display:inline-block; padding:2px 10px; border-radius:20px; font-size:.72rem; font-weight:700; margin-top:6px;}
+  .badge.baik-sekali{background:rgba(31,77,54,.12); color:var(--forest);}
+  .badge.baik{background:rgba(200,145,22,.14); color:#8a660f;}
+  .badge.kurang{background:rgba(179,67,43,.12); color:var(--danger);}
 
-  .kpi-value{
-    font-size:24px;
+  .grid-2{display:grid; grid-template-columns:1.3fr 1fr; gap:18px; margin-bottom:18px;}
+  .card{
+    background:var(--paper); border-radius:var(--radius); border:1px solid var(--line);
+    box-shadow:var(--shadow); padding:22px;
   }
+  .card h2{font-size:1.05rem; color:var(--forest-dark); font-weight:600; margin-bottom:4px;}
+  .card .card-desc{font-size:.8rem; color:var(--muted); margin-bottom:16px;}
+  .chart-box{position:relative; height:280px;}
+  .chart-box.tall{height:340px;}
 
-  .grid{
-    grid-template-columns:1fr;
+  table{width:100%; border-collapse:collapse; font-size:.86rem;}
+  thead th{
+    text-align:left; font-size:.72rem; text-transform:uppercase; letter-spacing:.03em;
+    color:var(--muted); border-bottom:1.5px solid var(--line); padding:8px 10px; white-space:nowrap;
   }
-
-  .c4,
-  .c5,
-  .c6,
-  .c7,
-  .c8,
-  .c12{
-    grid-column:span 1;
+  tbody td{padding:10px 10px; border-bottom:1px solid var(--line); vertical-align:top;}
+  tbody tr:hover{background:rgba(31,77,54,.04);}
+  .score-pill{
+    display:inline-block; padding:2px 9px; border-radius:20px; font-weight:700; font-size:.78rem;
   }
-
-  .indicators{
-    grid-template-columns:1fr;
+  .search-input{
+    width:100%; border:1.5px solid var(--line); border-radius:10px; padding:9px 12px;
+    font-family:inherit; font-size:.85rem; margin-bottom:14px; background:#fffef9;
   }
+  .search-input:focus{outline:none; border-color:var(--forest-soft);}
 
-  .comments{
-    grid-template-columns:1fr;
+  .tabs{display:flex; gap:6px; margin-bottom:14px;}
+  .tab-btn{
+    border:1.5px solid var(--line); background:#fff; border-radius:20px; padding:6px 14px;
+    font-size:.8rem; font-weight:600; color:var(--muted); cursor:pointer; font-family:inherit;
   }
-
-  .aspect-row{
-    grid-template-columns:
-      125px 1fr 40px;
+  .tab-btn.active{background:var(--forest); color:#fff; border-color:var(--forest);}
+  .open-list{max-height:340px; overflow-y:auto; display:flex; flex-direction:column; gap:10px;}
+  .open-item{
+    border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:#fffef9;
   }
+  .open-item .meta{font-size:.72rem; color:var(--muted); margin-bottom:4px; font-weight:600;}
+  .open-item .txt{font-size:.87rem; color:var(--ink);}
+  .empty{color:var(--muted); font-size:.85rem; text-align:center; padding:30px 0;}
 
-  .donut-area{
-    flex-direction:column;
+  .table-wrap{max-height:420px; overflow:auto; border:1px solid var(--line); border-radius:12px;}
+  .table-wrap table thead{position:sticky; top:0; background:#fff; z-index:1;}
+
+  .loader{
+    max-width:1180px; margin:60px auto; text-align:center; color:var(--muted); font-size:.9rem;
   }
+  footer{text-align:center; color:var(--muted); font-size:.78rem; padding:20px 0 40px;}
 
-  .status{
-    align-items:flex-start;
-    flex-direction:column;
+  @media (max-width:900px){
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .grid-2{grid-template-columns:1fr;}
   }
-
-}
-
 </style>
-
 </head>
-
-
 <body>
 
-
-<!-- =========================================================
-     HEADER
-     ========================================================= -->
-
-<header class="header">
-
-  <div class="header-inner">
-
+<header class="top">
+  <div class="topbar">
     <div class="brand">
-
-      <div class="logo">
-        🌾
+      <div class="mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8C468" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M6 8l6-5 6 5M4 21h16M6 21V11l6-4 6 4v10"/></svg>
       </div>
-
       <div>
-
-        <h1>
-          Dashboard SIPANTAS
-        </h1>
-
-        <p>
-          Evaluasi Kepuasan Inovasi Plakat Identifikasi Sawah
-        </p>
-
+        <h1>Dashboard SIPANTAS</h1>
+        <p>Hasil Survei Kepuasan Plakat Sawah</p>
       </div>
-
     </div>
-
-
-    <button
-      class="refresh"
-      onclick="loadDashboard()"
-    >
-      ↻ &nbsp; Refresh Data
-    </button>
-
+    <div class="actions">
+      <select id="filterKecamatan"><option value="">Semua Kecamatan</option></select>
+      <select id="filterDesa"><option value="">Semua Desa</option></select>
+      <button class="btn-refresh" id="btnRefresh">↻ Muat Ulang</button>
+    </div>
   </div>
-
+  <div class="topbar" style="margin-top:2px;">
+    <div class="updated" id="updatedAt"></div>
+  </div>
 </header>
 
+<div class="loader" id="loader">Memuat data dari spreadsheet…</div>
 
-<!-- =========================================================
-     MAIN
-     ========================================================= -->
+<div class="wrap hidden" id="dashView" style="display:none;">
 
-<main class="container">
-
-
-  <div class="status">
-
-    <div class="status-left">
-
-      <span class="status-dot"></span>
-
-      Terhubung dengan database SIPANTAS
-
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="label">Total Responden</div>
+      <div class="value" id="kpiTotal">–</div>
+      <div class="sub" id="kpiTotalSub">dari seluruh desa/kecamatan</div>
     </div>
-
-    <div id="updateTime">
-      Memuat...
+    <div class="kpi">
+      <div class="label">Indeks Kepuasan (IKM)</div>
+      <div class="value" id="kpiIkm">–</div>
+      <span class="badge" id="kpiIkmBadge"></span>
     </div>
-
+    <div class="kpi">
+      <div class="label">Cakupan Wilayah</div>
+      <div class="value" id="kpiDesa">–</div>
+      <div class="sub">desa/kecamatan tersurvei</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Setuju Dilanjutkan</div>
+      <div class="value" id="kpiSetuju">–</div>
+      <div class="sub" id="kpiSetujuSub">dari total responden</div>
+    </div>
   </div>
 
-
-  <div
-    id="errorBox"
-    class="error-box"
-  ></div>
-
-
-  <!-- =======================================================
-       KPI
-       ======================================================= -->
-
-  <section class="kpis">
-
-
-    <div class="kpi">
-
-      <div class="kpi-top">
-
-        <div class="kpi-label">
-          Total Responden
-        </div>
-
-        <div class="kpi-icon">
-          👥
-        </div>
-
-      </div>
-
-      <div
-        class="kpi-value"
-        id="totalResponden"
-      >
-        0
-      </div>
-
-      <div class="kpi-note">
-        Responden telah mengisi survey
-      </div>
-
+  <div class="grid-2">
+    <div class="card">
+      <h2>Rata-rata Skor per Aspek</h2>
+      <p class="card-desc">Skala 1–5, semakin tinggi semakin puas.</p>
+      <div class="chart-box"><canvas id="chartAspek"></canvas></div>
     </div>
-
-
-    <div class="kpi">
-
-      <div class="kpi-top">
-
-        <div class="kpi-label">
-          IKM Rata-rata
-        </div>
-
-        <div class="kpi-icon">
-          ⭐
-        </div>
-
-      </div>
-
-      <div
-        class="kpi-value"
-        id="rataIKM"
-      >
-        0
-      </div>
-
-      <div
-        class="kpi-note"
-        id="kategoriIKM"
-      >
-        Belum ada data
-      </div>
-
+    <div class="card">
+      <h2>Profil Kepuasan (Radar)</h2>
+      <p class="card-desc">Perbandingan keempat aspek sekaligus.</p>
+      <div class="chart-box"><canvas id="chartRadar"></canvas></div>
     </div>
+  </div>
 
-
-    <div class="kpi">
-
-      <div class="kpi-top">
-
-        <div class="kpi-label">
-          Luas Lahan
-        </div>
-
-        <div class="kpi-icon">
-          🌱
-        </div>
-
-      </div>
-
-      <div
-        class="kpi-value"
-        id="totalLuas"
-      >
-        0
-      </div>
-
-      <div class="kpi-note">
-        Hektare lahan dengan plakat
-      </div>
-
+  <div class="grid-2">
+    <div class="card">
+      <h2>Peringkat Pernyataan</h2>
+      <p class="card-desc">Rata-rata skor tiap pernyataan, dari tertinggi ke terendah.</p>
+      <div class="chart-box tall"><canvas id="chartPernyataan"></canvas></div>
     </div>
-
-
-    <div class="kpi">
-
-      <div class="kpi-top">
-
-        <div class="kpi-label">
-          Setuju Dilanjutkan
-        </div>
-
-        <div class="kpi-icon">
-          ✓
-        </div>
-
-      </div>
-
-      <div
-        class="kpi-value"
-        id="persentaseLanjut"
-      >
-        0%
-      </div>
-
-      <div class="kpi-note">
-        Responden memilih "Ya"
-      </div>
-
+    <div class="card">
+      <h2>Kesimpulan: Lanjutkan Program?</h2>
+      <p class="card-desc">Persetujuan responden terhadap kelanjutan program.</p>
+      <div class="chart-box"><canvas id="chartLanjut"></canvas></div>
     </div>
-
-
-  </section>
-
-
-  <!-- =======================================================
-       IKM + ASPEK
-       ======================================================= -->
-
-  <section class="grid">
-
-
-    <div class="card ikm-card c4">
-
-      <h2 class="title">
-        Indeks Kepuasan
-      </h2>
-
-      <p class="subtitle">
-        Nilai rata-rata seluruh indikator
-      </p>
-
-      <div
-        class="ikm-number"
-        id="ikmHero"
-      >
-        0
-      </div>
-
-      <div
-        class="ikm-badge"
-        id="ikmHeroCategory"
-      >
-        Belum Ada Data
-      </div>
-
-      <div class="ikm-description">
-
-        IKM dihitung dari rata-rata skor
-        12 pertanyaan dengan skala 1–5,
-        kemudian dikonversi menjadi skala 0–100.
-
-      </div>
-
-    </div>
-
-
-    <div class="card c8">
-
-      <h2 class="title">
-        Nilai Rata-rata Per Aspek
-      </h2>
-
-      <p class="subtitle">
-        Gambaran kepuasan berdasarkan empat aspek SIPANTAS
-      </p>
-
-      <div
-        class="aspect-list"
-        id="aspectList"
-      ></div>
-
-    </div>
-
-
-  </section>
-
-
-  <!-- =======================================================
-       PROGRAM + PERAN
-       ======================================================= -->
-
-  <section class="grid">
-
-
-    <div class="card c5">
-
-      <h2 class="title">
-        Keberlanjutan Program
-      </h2>
-
-      <p class="subtitle">
-        Persetujuan responden terhadap kelanjutan program
-      </p>
-
-      <div class="donut-area">
-
-        <div
-          class="donut"
-          id="donut"
-        >
-
-          <div class="donut-center">
-
-            <div
-              class="donut-number"
-              id="donutValue"
-            >
-              0%
-            </div>
-
-            <div class="donut-text">
-              SETUJU
-            </div>
-
-          </div>
-
-        </div>
-
-
-        <div class="legend">
-
-          <div class="legend-row">
-
-            <span class="legend-dot"></span>
-
-            Ya:
-
-            <strong id="jumlahYa">
-              0
-            </strong>
-
-          </div>
-
-
-          <div class="legend-row">
-
-            <span class="legend-dot no"></span>
-
-            Tidak:
-
-            <strong id="jumlahTidak">
-              0
-            </strong>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
-
-
-    <div class="card c7">
-
-      <h2 class="title">
-        Komposisi Responden
-      </h2>
-
-      <p class="subtitle">
-        Berdasarkan peran responden
-      </p>
-
-      <div
-        class="aspect-list"
-        id="roleList"
-      ></div>
-
-    </div>
-
-
-  </section>
-
-
-  <!-- =======================================================
-       INDIKATOR
-       ======================================================= -->
-
-  <section class="grid">
-
-
-    <div class="card c8">
-
-      <h2 class="title">
-        Analisis 12 Indikator
-      </h2>
-
-      <p class="subtitle">
-        Rata-rata skor masing-masing pertanyaan
-      </p>
-
-      <div
-        class="indicators"
-        id="indicatorList"
-      ></div>
-
-    </div>
-
-
-    <div class="card c4">
-
-      <h2 class="title">
-        Insight Utama
-      </h2>
-
-      <p class="subtitle">
-        Indikator yang perlu diperhatikan
-      </p>
-
-      <div class="insights">
-
-
-        <div class="insight">
-
-          <div class="insight-label">
-            ★ NILAI TERTINGGI
-          </div>
-
-          <div
-            class="insight-value"
-            id="highest"
-          >
-            -
-          </div>
-
-          <div
-            class="insight-score"
-            id="highestScore"
-          >
-            -
-          </div>
-
-        </div>
-
-
-        <div class="insight warning">
-
-          <div class="insight-label">
-            ⚠ PERLU PERHATIAN
-          </div>
-
-          <div
-            class="insight-value"
-            id="lowest"
-          >
-            -
-          </div>
-
-          <div
-            class="insight-score"
-            id="lowestScore"
-          >
-            -
-          </div>
-
-        </div>
-
-
-      </div>
-
-    </div>
-
-
-  </section>
-
-
-  <!-- =======================================================
-       TABEL RESPONDEN
-       ======================================================= -->
-
-  <section class="card"
-           style="margin-bottom:18px;">
-
-    <h2 class="title">
-      Data Responden
-    </h2>
-
-    <p class="subtitle">
-      Rekapitulasi responden yang telah mengisi kuesioner
-    </p>
-
-
+  </div>
+
+  <div class="card" style="margin-bottom:18px;">
+    <h2>Daftar Responden</h2>
+    <p class="card-desc">Skor merupakan rata-rata dari 12 pernyataan kepuasan (skala 1–5) milik responden tersebut.</p>
+    <input type="text" class="search-input" id="searchResponden" placeholder="Cari nama petani, kelompok tani, atau desa/kecamatan…">
     <div class="table-wrap">
-
-      <table>
-
+      <table id="tblResponden">
         <thead>
-
           <tr>
-
-            <th>
-              Tanggal
-            </th>
-
-            <th>
-              Kelompok Tani
-            </th>
-
-            <th>
-              Nama Petani
-            </th>
-
-            <th>
-              Desa / Kecamatan
-            </th>
-
-            <th>
-              Luas
-            </th>
-
-            <th>
-              Peran
-            </th>
-
-            <th>
-              IKM
-            </th>
-
-            <th>
-              Kategori
-            </th>
-
-            <th>
-              Lanjut
-            </th>
-
+            <th>Tanggal Survei</th>
+            <th>Nama Petani</th>
+            <th>Kelompok Tani</th>
+            <th>Desa</th>
+            <th>Kecamatan</th>
+            <th>Luas (Ha)</th>
+            <th>Skor Rata-rata</th>
+            <th>Lanjut?</th>
           </tr>
-
         </thead>
-
-        <tbody
-          id="respondentTable"
-        ></tbody>
-
+        <tbody></tbody>
       </table>
-
     </div>
+  </div>
 
-  </section>
-
-
-  <!-- =======================================================
-       JAWABAN TERBUKA
-       ======================================================= -->
-
-  <section class="card">
-
-    <h2 class="title">
-      Suara Responden
-    </h2>
-
-    <p class="subtitle">
-      Masukan, kendala dan saran dari responden
-    </p>
-
-
-    <div class="comments">
-
-
-      <div class="comment-box">
-
-        <div class="comment-header">
-          💡 Kelebihan / Manfaat
-        </div>
-
-        <div
-          class="comment-list"
-          id="kelebihanList"
-        ></div>
-
-      </div>
-
-
-      <div class="comment-box">
-
-        <div class="comment-header">
-          ⚠ Kekurangan / Kendala
-        </div>
-
-        <div
-          class="comment-list"
-          id="kekuranganList"
-        ></div>
-
-      </div>
-
-
-      <div class="comment-box">
-
-        <div class="comment-header">
-          💬 Saran Perbaikan
-        </div>
-
-        <div
-          class="comment-list"
-          id="saranList"
-        ></div>
-
-      </div>
-
-
+  <div class="card">
+    <h2>Jawaban Terbuka</h2>
+    <p class="card-desc">Kelebihan, kendala, dan saran dari responden.</p>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="c_kelebihan">Kelebihan</button>
+      <button class="tab-btn" data-tab="c_kekurangan">Kekurangan</button>
+      <button class="tab-btn" data-tab="c_saran">Saran</button>
     </div>
-
-  </section>
-
-
-</main>
-
-
-<!-- =========================================================
-     LOADING
-     ========================================================= -->
-
-<div
-  class="loading"
-  id="loading"
->
-
-  <div class="loading-box">
-
-    <div class="spinner"></div>
-
-    <div class="loading-text">
-      Memuat Dashboard SIPANTAS
-    </div>
-
-    <div class="loading-sub">
-      Mengambil data survey...
-    </div>
-
+    <div class="open-list" id="openList"></div>
   </div>
 
 </div>
 
+<footer>SIPANTAS — Dashboard hasil survei kepuasan terhadap plakat identifikasi sawah</footer>
 
 <script>
+  // ⚠️ Ganti dengan URL Web App hasil deploy Google Apps Script (kode.gs) — sama dengan yang dipakai di index.html
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzXIP78Qdf89N-e6nlNjm61MpQpA5KyF1MT-n9NmjG6y1_CTqkzxNsnwzE2AXNLuy6eIg/exec";
 
+  const ASPEK_DEF = [
+    { key:'informasi', label:'Informasi', qs:['b1_1','b1_2','b1_3'] },
+    { key:'fisik', label:'Fisik & Kualitas', qs:['b2_1','b2_2','b2_3'] },
+    { key:'manfaat', label:'Manfaat & Dampak', qs:['b3_1','b3_2','b3_3'] },
+    { key:'pelayanan', label:'Pelayanan & Pemeliharaan', qs:['b4_1','b4_2','b4_3'] },
+  ];
 
-/* ============================================================
-   URL GOOGLE APPS SCRIPT
-   ============================================================ */
+  const QUESTION_LABELS = {
+    b1_1:'Info mudah dipahami', b1_2:'Membantu info program', b1_3:'Data sesuai lapangan',
+    b2_1:'Bahan kuat & tahan cuaca', b2_2:'Tulisan/warna jelas', b2_3:'Lokasi tepat & strategis',
+    b3_1:'Motivasi merawat lahan', b3_2:'Cegah alih fungsi lahan', b3_3:'Rasa memiliki & bangga',
+    b4_1:'Pemasangan libatkan petani', b4_2:'Rutin dirawat/dibersihkan', b4_3:'Puas keseluruhan program'
+  };
+  const ALL_Q = Object.keys(QUESTION_LABELS);
 
-const API_URL =
-  "https://script.google.com/macros/s/AKfycbw7yrcGyncLmXG4itM-lG7QbFpu6L-DgTTRTZqopI2MOdpCBiv5LImuTEGCHZ2KZauV6Q/exec";
+  const PALETTE = ['#1F4D36', '#C89116', '#2C6349', '#6B4423'];
 
+  let RAW = [];
+  let charts = {};
 
-/* ============================================================
-   JSONP CALLBACK
-   ============================================================ */
+  function avg(arr){ return arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : 0; }
 
-let jsonpCounter = 0;
+  function respondenScore(row){
+    const vals = ALL_Q.map(q => Number(row[q]) || 0).filter(v=>v>0);
+    return avg(vals);
+  }
 
+  function ikmBadge(score100){
+    if(score100 >= 81) return {cls:'baik-sekali', text:'Sangat Baik'};
+    if(score100 >= 66) return {cls:'baik', text:'Baik'};
+    if(score100 >= 51) return {cls:'kurang', text:'Kurang Baik'};
+    return {cls:'kurang', text:'Tidak Baik'};
+  }
 
-function loadDashboard(){
+  function scoreColor(s){
+    if(s >= 4) return '#1F4D36';
+    if(s >= 3) return '#C89116';
+    return '#B3432B';
+  }
 
-  showLoading(true);
+  function fmtDate(iso){
+    if(!iso) return '-';
+    const d = new Date(iso);
+    if(isNaN(d)) return iso;
+    return d.toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric'});
+  }
 
-  hideError();
+  function loadData(){
+    document.getElementById('loader').style.display = 'block';
+    document.getElementById('dashView').style.display = 'none';
 
+    fetch(SCRIPT_URL + '?action=getData')
+      .then(r => r.json())
+      .then(res => {
+        RAW = res.data || [];
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('dashView').style.display = 'block';
+        document.getElementById('updatedAt').textContent = 'Terakhir dimuat: ' + new Date().toLocaleString('id-ID');
+        populateFilter();
+        render();
+      })
+      .catch(err => {
+        document.getElementById('loader').innerHTML =
+          'Gagal memuat data. Pastikan SCRIPT_URL sudah diisi dengan URL Web App Apps Script yang benar, dan sudah di-deploy dengan akses "Anyone".<br><br><code>' + err + '</code>';
+      });
+  }
 
-  jsonpCounter++;
+  function populateFilter(){
+    const selKec = document.getElementById('filterKecamatan');
+    const selDesa = document.getElementById('filterDesa');
+    const kecVal = selKec.value;
 
+    const kecSet = new Set(RAW.map(r => r.kecamatan).filter(Boolean));
+    selKec.innerHTML = '<option value="">Semua Kecamatan</option>' +
+      Array.from(kecSet).sort().map(v => `<option value="${v}" ${v===kecVal?'selected':''}>${v}</option>`).join('');
 
-  const callbackName =
-    "sipantasCallback_" +
-    Date.now() +
-    "_" +
-    jsonpCounter;
+    const desaPool = kecVal ? RAW.filter(r => r.kecamatan === kecVal) : RAW;
+    const desaSet = new Set(desaPool.map(r => r.desa).filter(Boolean));
+    selDesa.innerHTML = '<option value="">Semua Desa</option>' +
+      Array.from(desaSet).sort().map(v => `<option value="${v}">${v}</option>`).join('');
+  }
 
+  function currentData(){
+    const kec = document.getElementById('filterKecamatan').value;
+    const desa = document.getElementById('filterDesa').value;
+    return RAW.filter(r => (!kec || r.kecamatan === kec) && (!desa || r.desa === desa));
+  }
 
-  const script =
-    document.createElement("script");
+  function render(){
+    const data = currentData();
 
+    // KPI
+    document.getElementById('kpiTotal').textContent = data.length;
+    const desaSet = new Set(data.map(r=> (r.desa||'') + '|' + (r.kecamatan||'')).filter(k=>k!=='|'));
+    document.getElementById('kpiDesa').textContent = desaSet.size;
 
-  const timeout =
-    setTimeout(
-      function(){
+    const allScores = data.map(respondenScore).filter(s=>s>0);
+    const ikm = avg(allScores) / 5 * 100;
+    document.getElementById('kpiIkm').textContent = data.length ? ikm.toFixed(1) : '–';
+    const badge = ikmBadge(ikm);
+    const badgeEl = document.getElementById('kpiIkmBadge');
+    badgeEl.textContent = data.length ? badge.text : '';
+    badgeEl.className = 'badge ' + badge.cls;
 
-        cleanup();
+    const setuju = data.filter(r => r.d_lanjut === 'Ya').length;
+    document.getElementById('kpiSetuju').textContent = data.length ? Math.round(setuju/data.length*100) + '%' : '–';
+    document.getElementById('kpiSetujuSub').textContent = setuju + ' dari ' + data.length + ' responden';
 
-        showLoading(false);
+    renderAspekChart(data);
+    renderRadarChart(data);
+    renderPernyataanChart(data);
+    renderLanjutChart(data);
+    renderTable(data);
+    renderOpenList(data, document.querySelector('.tab-btn.active').dataset.tab);
+  }
 
-        showError(
-          "Dashboard tidak mendapatkan respons dari server. " +
-          "Periksa deployment Google Apps Script."
-        );
+  function renderAspekChart(data){
+    const labels = ASPEK_DEF.map(a=>a.label);
+    const values = ASPEK_DEF.map(a=>{
+      const vals = [];
+      data.forEach(r => a.qs.forEach(q => { if(Number(r[q])) vals.push(Number(r[q])); }));
+      return avg(vals);
+    });
+    const ctx = document.getElementById('chartAspek');
+    if(charts.aspek) charts.aspek.destroy();
+    charts.aspek = new Chart(ctx, {
+      type:'bar',
+      data:{ labels, datasets:[{ data:values, backgroundColor: PALETTE, borderRadius:8, maxBarThickness:56 }]},
+      options:{
+        plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: c => 'Rata-rata: ' + c.parsed.y.toFixed(2) } } },
+        scales:{ y:{ beginAtZero:true, max:5, ticks:{stepSize:1} }, x:{ grid:{display:false} } }
+      }
+    });
+  }
 
+  function renderRadarChart(data){
+    const labels = ASPEK_DEF.map(a=>a.label);
+    const values = ASPEK_DEF.map(a=>{
+      const vals = [];
+      data.forEach(r => a.qs.forEach(q => { if(Number(r[q])) vals.push(Number(r[q])); }));
+      return avg(vals);
+    });
+    const ctx = document.getElementById('chartRadar');
+    if(charts.radar) charts.radar.destroy();
+    charts.radar = new Chart(ctx, {
+      type:'radar',
+      data:{ labels, datasets:[{
+        data: values, label:'Skor rata-rata',
+        backgroundColor:'rgba(200,145,22,.2)', borderColor:'#C89116', pointBackgroundColor:'#1F4D36'
+      }]},
+      options:{
+        plugins:{ legend:{display:false} },
+        scales:{ r:{ min:0, max:5, ticks:{stepSize:1}, grid:{color:'#E4DDC9'} } }
+      }
+    });
+  }
+
+  function renderPernyataanChart(data){
+    const rows = ALL_Q.map(q => {
+      const vals = data.map(r=>Number(r[q])).filter(v=>v>0);
+      return { label: QUESTION_LABELS[q], value: avg(vals) };
+    }).sort((a,b)=>b.value - a.value);
+
+    const ctx = document.getElementById('chartPernyataan');
+    if(charts.pernyataan) charts.pernyataan.destroy();
+    charts.pernyataan = new Chart(ctx, {
+      type:'bar',
+      data:{
+        labels: rows.map(r=>r.label),
+        datasets:[{ data: rows.map(r=>r.value), backgroundColor: rows.map(r=>scoreColor(r.value)), borderRadius:6 }]
       },
-      20000
-    );
-
-
-  window[callbackName] =
-    function(data){
-
-      clearTimeout(timeout);
-
-      cleanup();
-
-      showLoading(false);
-
-
-      if (
-        !data ||
-        data.success === false
-      ){
-
-        showError(
-          data &&
-          data.message
-            ? data.message
-            : "Data dashboard tidak dapat dibaca."
-        );
-
-        return;
-
+      options:{
+        indexAxis:'y',
+        plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: c => 'Rata-rata: ' + c.parsed.x.toFixed(2) } } },
+        scales:{ x:{ beginAtZero:true, max:5 }, y:{ grid:{display:false}, ticks:{ font:{size:10.5} } } }
       }
+    });
+  }
 
+  function renderLanjutChart(data){
+    const ya = data.filter(r=>r.d_lanjut === 'Ya').length;
+    const tidak = data.filter(r=>r.d_lanjut === 'Tidak').length;
+    const ctx = document.getElementById('chartLanjut');
+    if(charts.lanjut) charts.lanjut.destroy();
+    charts.lanjut = new Chart(ctx, {
+      type:'doughnut',
+      data:{ labels:['Ya, dilanjutkan','Tidak'], datasets:[{ data:[ya, tidak], backgroundColor:['#1F4D36','#B3432B'], borderWidth:0 }]},
+      options:{ cutout:'65%', plugins:{ legend:{ position:'bottom', labels:{ boxWidth:12, font:{size:11.5} } } } }
+    });
+  }
 
-      renderDashboard(data);
+  function renderTable(data){
+    const tbody = document.querySelector('#tblResponden tbody');
+    const searchVal = document.getElementById('searchResponden').value.toLowerCase();
 
-    };
+    const rows = data
+      .filter(r => !searchVal ||
+        (r.nama_petani||'').toLowerCase().includes(searchVal) ||
+        (r.kelompok_tani||'').toLowerCase().includes(searchVal) ||
+        (r.desa||'').toLowerCase().includes(searchVal) ||
+        (r.kecamatan||'').toLowerCase().includes(searchVal))
+      .sort((a,b) => new Date(b.tanggal_survei||b.timestamp) - new Date(a.tanggal_survei||a.timestamp));
 
-
-  script.src =
-    API_URL +
-    "?callback=" +
-    encodeURIComponent(
-      callbackName
-    ) +
-    "&t=" +
-    Date.now();
-
-
-  script.onerror =
-    function(){
-
-      clearTimeout(timeout);
-
-      cleanup();
-
-      showLoading(false);
-
-      showError(
-        "Gagal terhubung ke Google Apps Script."
-      );
-
-    };
-
-
-  document
-    .body
-    .appendChild(script);
-
-
-  function cleanup(){
-
-    if(
-      script &&
-      script.parentNode
-    ){
-
-      script.parentNode
-        .removeChild(script);
-
+    if(!rows.length){
+      tbody.innerHTML = '<tr><td colspan="8" class="empty">Belum ada data yang cocok.</td></tr>';
+      return;
     }
 
+    tbody.innerHTML = rows.map(r => {
+      const s = respondenScore(r);
+      const color = scoreColor(s);
+      return `<tr>
+        <td>${fmtDate(r.tanggal_survei || r.timestamp)}</td>
+        <td>${r.nama_petani||'-'}</td>
+        <td>${r.kelompok_tani||'-'}</td>
+        <td>${r.desa||'-'}</td>
+        <td>${r.kecamatan||'-'}</td>
+        <td>${r.luas_lahan||'-'}</td>
+        <td><span class="score-pill" style="background:${color}22; color:${color}">${s ? s.toFixed(2) : '-'}</span></td>
+        <td>${r.d_lanjut||'-'}</td>
+      </tr>`;
+    }).join('');
+  }
 
-    try{
-
-      delete window[
-        callbackName
-      ];
-
-    }catch(e){
-
-      window[
-        callbackName
-      ] = undefined;
-
+  function renderOpenList(data, key){
+    const list = document.getElementById('openList');
+    const items = data.filter(r => (r[key]||'').trim().length > 0);
+    if(!items.length){
+      list.innerHTML = '<div class="empty">Belum ada jawaban.</div>';
+      return;
     }
-
+    list.innerHTML = items
+      .sort((a,b)=> new Date(b.tanggal_survei||b.timestamp) - new Date(a.tanggal_survei||a.timestamp))
+      .map(r => `<div class="open-item">
+        <div class="meta">${r.nama_petani||'-'} · ${r.desa||'-'}, ${r.kecamatan||'-'} · ${fmtDate(r.tanggal_survei||r.timestamp)}</div>
+        <div class="txt">${(r[key]||'').replace(/</g,'&lt;')}</div>
+      </div>`).join('');
   }
 
-}
-
-
-/* ============================================================
-   RENDER DASHBOARD
-   ============================================================ */
-
-function renderDashboard(data){
-
-
-  /* KPI */
-
-  setText(
-    "totalResponden",
-    formatNumber(
-      data.totalResponden
-    )
-  );
-
-
-  setText(
-    "rataIKM",
-    formatNumber(
-      data.rataIKM
-    )
-  );
-
-
-  setText(
-    "kategoriIKM",
-    data.kategoriIKM
-  );
-
-
-  setText(
-    "totalLuas",
-    formatNumber(
-      data.totalLuas
-    ) + " Ha"
-  );
-
-
-  setText(
-    "persentaseLanjut",
-    formatNumber(
-      data.persentaseLanjut
-    ) + "%"
-  );
-
-
-  /* HERO */
-
-  setText(
-    "ikmHero",
-    formatNumber(
-      data.rataIKM
-    )
-  );
-
-
-  setText(
-    "ikmHeroCategory",
-    data.kategoriIKM
-  );
-
-
-  /* ASPEK */
-
-  renderAspects(
-    data.aspek || []
-  );
-
-
-  /* PROGRAM */
-
-  setText(
-    "jumlahYa",
-    data.jumlahYa || 0
-  );
-
-
-  setText(
-    "jumlahTidak",
-    data.jumlahTidak || 0
-  );
-
-
-  setText(
-    "donutValue",
-    formatNumber(
-      data.persentaseLanjut
-    ) + "%"
-  );
-
-
-  const degree =
-    Number(
-      data.persentaseLanjut
-    ) * 3.6;
-
-
-  document
-    .getElementById("donut")
-    .style.background =
-      `
-      conic-gradient(
-        #166534 0deg,
-        #166534 ${degree}deg,
-        #e8ece9 ${degree}deg,
-        #e8ece9 360deg
-      )
-      `;
-
-
-  /* ROLE */
-
-  renderRoles(
-    data.peran || []
-  );
-
-
-  /* INDICATORS */
-
-  renderIndicators(
-    data.indikator || []
-  );
-
-
-  /* INSIGHTS */
-
-  renderInsights(
-    data.indikator || []
-  );
-
-
-  /* RESPONDENTS */
-
-  renderRespondents(
-    data.responden || []
-  );
-
-
-  /* COMMENTS */
-
-  renderComments(
-    "kelebihanList",
-    data.kelebihan || []
-  );
-
-
-  renderComments(
-    "kekuranganList",
-    data.kekurangan || []
-  );
-
-
-  renderComments(
-    "saranList",
-    data.saran || []
-  );
-
-
-  /* UPDATE */
-
-  const now =
-    new Date();
-
-
-  setText(
-    "updateTime",
-    "Update: " +
-    now.toLocaleString(
-      "id-ID"
-    )
-  );
-
-}
-
-
-/* ============================================================
-   ASPEK
-   ============================================================ */
-
-function renderAspects(
-  aspects
-){
-
-  const el =
-    document.getElementById(
-      "aspectList"
-    );
-
-
-  el.innerHTML =
-    "";
-
-
-  if(
-    !aspects.length
-  ){
-
-    el.innerHTML =
-      emptyMessage(
-        "Belum ada data aspek."
-      );
-
-    return;
-
-  }
-
-
-  aspects.forEach(
-    aspect => {
-
-      const percent =
-        Math.max(
-          0,
-          Math.min(
-            100,
-            Number(
-              aspect.skor
-            ) / 5 * 100
-          )
-        );
-
-
-      el.innerHTML += `
-
-        <div class="aspect-row">
-
-          <div class="aspect-name">
-            ${esc(
-              aspect.nama
-            )}
-          </div>
-
-          <div class="bar">
-
-            <div
-              class="bar-fill"
-              style="
-                width:${percent}%;
-              "
-            ></div>
-
-          </div>
-
-          <div class="score">
-            ${formatNumber(
-              aspect.skor
-            )}
-          </div>
-
-        </div>
-
-      `;
-
-    }
-  );
-
-}
-
-
-/* ============================================================
-   ROLE
-   ============================================================ */
-
-function renderRoles(
-  roles
-){
-
-  const el =
-    document.getElementById(
-      "roleList"
-    );
-
-
-  el.innerHTML =
-    "";
-
-
-  if(
-    !roles.length
-  ){
-
-    el.innerHTML =
-      emptyMessage(
-        "Belum ada data peran."
-      );
-
-    return;
-
-  }
-
-
-  const total =
-    roles.reduce(
-      (
-        sum,
-        role
-      ) =>
-        sum +
-        Number(
-          role.jumlah
-        ),
-      0
-    );
-
-
-  roles.forEach(
-    role => {
-
-      const percent =
-        total > 0
-          ? (
-              Number(
-                role.jumlah
-              ) /
-              total
-            ) * 100
-          : 0;
-
-
-      el.innerHTML += `
-
-        <div class="aspect-row">
-
-          <div class="aspect-name">
-            ${esc(
-              role.nama
-            )}
-          </div>
-
-          <div class="bar">
-
-            <div
-              class="bar-fill"
-              style="
-                width:${percent}%;
-              "
-            ></div>
-
-          </div>
-
-          <div class="score">
-            ${role.jumlah}
-          </div>
-
-        </div>
-
-      `;
-
-    }
-  );
-
-}
-
-
-/* ============================================================
-   INDIKATOR
-   ============================================================ */
-
-function renderIndicators(
-  indicators
-){
-
-  const el =
-    document.getElementById(
-      "indicatorList"
-    );
-
-
-  el.innerHTML =
-    "";
-
-
-  if(
-    !indicators.length
-  ){
-
-    el.innerHTML =
-      emptyMessage(
-        "Belum ada data indikator."
-      );
-
-    return;
-
-  }
-
-
-  indicators.forEach(
-    indicator => {
-
-      const percent =
-        Number(
-          indicator.skor
-        ) / 5 * 100;
-
-
-      el.innerHTML += `
-
-        <div class="indicator">
-
-          <div class="indicator-no">
-            ${indicator.nomor}
-          </div>
-
-          <div>
-
-            <div class="indicator-name">
-              ${esc(
-                indicator.nama
-              )}
-            </div>
-
-            <div class="bar">
-
-              <div
-                class="bar-fill"
-                style="
-                  width:${percent}%;
-                "
-              ></div>
-
-            </div>
-
-          </div>
-
-          <div class="indicator-score">
-            ${formatNumber(
-              indicator.skor
-            )}
-          </div>
-
-        </div>
-
-      `;
-
-    }
-  );
-
-}
-
-
-/* ============================================================
-   INSIGHTS
-   ============================================================ */
-
-function renderInsights(
-  indicators
-){
-
-  if(
-    !indicators.length
-  ){
-
-    return;
-
-  }
-
-
-  const valid =
-    indicators.filter(
-      item =>
-        Number(
-          item.skor
-        ) > 0
-    );
-
-
-  if(
-    !valid.length
-  ){
-
-    return;
-
-  }
-
-
-  const sorted =
-    [...valid].sort(
-      (
-        a,
-        b
-      ) =>
-        Number(
-          b.skor
-        ) -
-        Number(
-          a.skor
-        )
-    );
-
-
-  const highest =
-    sorted[0];
-
-
-  const lowest =
-    sorted[
-      sorted.length - 1
-    ];
-
-
-  setText(
-    "highest",
-    highest.nama
-  );
-
-
-  setText(
-    "highestScore",
-    "Skor " +
-    formatNumber(
-      highest.skor
-    ) +
-    " / 5"
-  );
-
-
-  setText(
-    "lowest",
-    lowest.nama
-  );
-
-
-  setText(
-    "lowestScore",
-    "Skor " +
-    formatNumber(
-      lowest.skor
-    ) +
-    " / 5"
-  );
-
-}
-
-
-/* ============================================================
-   RESPONDENTS
-   ============================================================ */
-
-function renderRespondents(
-  respondents
-){
-
-  const tbody =
-    document.getElementById(
-      "respondentTable"
-    );
-
-
-  tbody.innerHTML =
-    "";
-
-
-  if(
-    !respondents.length
-  ){
-
-    tbody.innerHTML = `
-
-      <tr>
-
-        <td
-          colspan="9"
-          style="
-            text-align:center;
-            color:#9ca3af;
-            padding:25px;
-          "
-        >
-          Belum ada data responden.
-        </td>
-
-      </tr>
-
-    `;
-
-    return;
-
-  }
-
-
-  respondents
-    .slice()
-    .reverse()
-    .forEach(
-      row => {
-
-        const isYes =
-          String(
-            row.lanjut ||
-            ""
-          )
-          .toLowerCase()
-          .includes("ya");
-
-
-        const badgeClass =
-          isYes
-            ? "badge"
-            : "badge badge-no";
-
-
-        tbody.innerHTML += `
-
-          <tr>
-
-            <td>
-              ${esc(
-                row.timestamp
-              )}
-            </td>
-
-            <td>
-              ${esc(
-                row.kelompok
-              )}
-            </td>
-
-            <td>
-              ${esc(
-                row.nama
-              )}
-            </td>
-
-            <td>
-              ${esc(
-                row.desa
-              )}
-            </td>
-
-            <td>
-              ${formatNumber(
-                row.luas
-              )} Ha
-            </td>
-
-            <td>
-              ${esc(
-                row.peran
-              )}
-            </td>
-
-            <td>
-              <strong>
-                ${formatNumber(
-                  row.ikm
-                )}
-              </strong>
-            </td>
-
-            <td>
-
-              <span class="badge">
-                ${esc(
-                  row.kategori
-                )}
-              </span>
-
-            </td>
-
-            <td>
-
-              <span class="${badgeClass}">
-                ${esc(
-                  row.lanjut ||
-                  "-"
-                )}
-              </span>
-
-            </td>
-
-          </tr>
-
-        `;
-
-      }
-    );
-
-}
-
-
-/* ============================================================
-   COMMENTS
-   ============================================================ */
-
-function renderComments(
-  id,
-  comments
-){
-
-  const el =
-    document.getElementById(
-      id
-    );
-
-
-  el.innerHTML =
-    "";
-
-
-  if(
-    !comments.length
-  ){
-
-    el.innerHTML =
-      emptyMessage(
-        "Belum ada jawaban."
-      );
-
-    return;
-
-  }
-
-
-  comments.forEach(
-    comment => {
-
-      el.innerHTML += `
-
-        <div class="comment">
-          “${esc(
-            comment
-          )}”
-        </div>
-
-      `;
-
-    }
-  );
-
-}
-
-
-/* ============================================================
-   HELPER
-   ============================================================ */
-
-function setText(
-  id,
-  value
-){
-
-  const el =
-    document.getElementById(
-      id
-    );
-
-
-  if(el){
-
-    el.textContent =
-      value ?? "";
-
-  }
-
-}
-
-
-function formatNumber(
-  value
-){
-
-  const number =
-    Number(value);
-
-
-  if(
-    isNaN(number)
-  ){
-
-    return "0";
-
-  }
-
-
-  return number.toLocaleString(
-    "id-ID",
-    {
-      maximumFractionDigits:2
-    }
-  );
-
-}
-
-
-function esc(
-  value
-){
-
-  return String(
-    value ?? ""
-  )
-
-  .replace(
-    /&/g,
-    "&amp;"
-  )
-
-  .replace(
-    /</g,
-    "&lt;"
-  )
-
-  .replace(
-    />/g,
-    "&gt;"
-  )
-
-  .replace(
-    /"/g,
-    "&quot;"
-  )
-
-  .replace(
-    /'/g,
-    "&#039;"
-  );
-
-}
-
-
-function emptyMessage(
-  text
-){
-
-  return `
-    <div class="empty">
-      ${esc(text)}
-    </div>
-  `;
-
-}
-
-
-function showLoading(
-  show
-){
-
-  document
-    .getElementById(
-      "loading"
-    )
-    .style.display =
-      show
-        ? "flex"
-        : "none";
-
-}
-
-
-function showError(
-  message
-){
-
-  const box =
-    document.getElementById(
-      "errorBox"
-    );
-
-
-  box.textContent =
-    message;
-
-
-  box.style.display =
-    "block";
-
-}
-
-
-function hideError(){
-
-  document
-    .getElementById(
-      "errorBox"
-    )
-    .style.display =
-      "none";
-
-}
-
-
-/* ============================================================
-   LOAD PERTAMA
-   ============================================================ */
-
-window.addEventListener(
-  "load",
-  function(){
-
-    loadDashboard();
-
-  }
-);
-
+  document.getElementById('filterKecamatan').addEventListener('change', () => { populateFilter(); render(); });
+  document.getElementById('filterDesa').addEventListener('change', render);
+  document.getElementById('btnRefresh').addEventListener('click', loadData);
+  document.getElementById('searchResponden').addEventListener('input', () => renderTable(currentData()));
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      renderOpenList(currentData(), btn.dataset.tab);
+    });
+  });
+
+  loadData();
 </script>
-
-
 </body>
-
 </html>
