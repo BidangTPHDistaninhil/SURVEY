@@ -291,8 +291,12 @@
         document.getElementById('loader').style.display = 'none';
         document.getElementById('dashView').style.display = 'block';
         document.getElementById('updatedAt').textContent = 'Terakhir dimuat: ' + new Date().toLocaleString('id-ID');
-        populateFilter();
-        render();
+        // beri jeda satu frame agar browser selesai menghitung ukuran elemen
+        // sebelum Chart.js membaca lebar/tinggi canvas (kalau tidak, chart render 0px / kosong)
+        requestAnimationFrame(() => {
+          populateFilter();
+          render();
+        });
       })
       .catch(err => {
         document.getElementById('loader').innerHTML =
