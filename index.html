@@ -105,14 +105,22 @@
   .field{margin-bottom:18px;}
   .field label{display:block; font-weight:600; font-size:.92rem; margin-bottom:7px; color:var(--forest-dark);}
   .field .hint{font-weight:400; color:var(--muted); font-size:.8rem;}
-  .field input[type=text], .field input[type=number], .field textarea{
+  .field input[type=text], .field input[type=number], .field input[type=date], .field textarea{
     width:100%; border:1.5px solid var(--line); border-radius:10px;
     padding:11px 13px; font-family:inherit; font-size:.95rem; color:var(--ink);
     background:#fffef9; transition:border-color .15s, box-shadow .15s;
   }
+  .field input[type=date]{
+    appearance:none; -webkit-appearance:none;
+    color-scheme:light;
+  }
   .field input:focus, .field textarea:focus{
     outline:none; border-color:var(--forest-soft);
     box-shadow:0 0 0 3px rgba(44,99,73,.13);
+  }
+  .field input[type=date]::-webkit-calendar-picker-indicator{
+    filter:invert(24%) sepia(23%) saturate(1400%) hue-rotate(115deg) brightness(90%);
+    cursor:pointer;
   }
   .field textarea{resize:vertical; min-height:80px;}
   .field-row{display:flex; gap:14px;}
