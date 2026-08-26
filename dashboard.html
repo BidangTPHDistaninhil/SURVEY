@@ -7,12 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
 <style>
   :root{
     --forest:#1F4D36; --forest-dark:#14342A; --forest-soft:#2C6349;
     --gold:#C89116; --gold-light:#E8C468; --cream:#FAF6EC; --paper:#FFFFFF;
-    --soil:#6B4423; --ink:#1C2B22; --muted:#6C7D72; --line:#E4DDC9;
+    --soil:#6B4423; --orange:#C1652E; --ink:#1C2B22; --muted:#6C7D72; --line:#E4DDC9;
     --danger:#B3432B; --radius:16px; --shadow:0 10px 30px -14px rgba(20,52,42,.18);
   }
   *{box-sizing:border-box;}
@@ -23,11 +22,18 @@
     color:var(--ink); font-family:'Plus Jakarta Sans', system-ui, sans-serif;
   }
   h1,h2,h3{font-family:'Fraunces', Georgia, serif; margin:0;}
+  .print-only{display:none;}
 
+  /* ---------- header + pemandangan sawah ---------- */
   header.top{
     background:linear-gradient(180deg, var(--forest), var(--forest-dark));
-    color:#fff; padding:26px 24px 60px;
+    color:#fff; padding:26px 24px 84px; position:relative; overflow:hidden;
   }
+  .hero-bg{
+    position:absolute; inset:0; width:100%; height:100%;
+    opacity:.5; pointer-events:none; z-index:0;
+  }
+  header.top .topbar, header.top .updated{ position:relative; z-index:1; }
   .topbar{max-width:1180px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;}
   .brand{display:flex; align-items:center; gap:12px;}
   .brand .mark{
@@ -36,18 +42,19 @@
   }
   .brand h1{font-size:1.25rem; font-weight:600;}
   .brand p{margin:0; font-size:.75rem; color:var(--gold-light); text-transform:uppercase; letter-spacing:.06em;}
-  .topbar .actions{display:flex; gap:10px; align-items:center;}
-  select, .btn-refresh{
-    font-family:inherit; font-size:.85rem; border-radius:10px; border:1px solid rgba(255,255,255,.25);
+  .topbar .actions{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  select, .btn-refresh, .btn-tool{
+    font-family:inherit; font-size:.83rem; border-radius:10px; border:1px solid rgba(255,255,255,.25);
     background:rgba(255,255,255,.08); color:#fff; padding:9px 12px; cursor:pointer;
   }
   select option{color:#1C2B22;}
   .btn-refresh{background:var(--gold); border:none; font-weight:600; color:#2b1c00;}
-  .updated{font-size:.72rem; color:rgba(255,255,255,.65); margin-top:4px;}
+  .btn-tool:hover, select:hover{background:rgba(255,255,255,.16);}
+  .updated{font-size:.72rem; color:rgba(255,255,255,.65); margin-top:8px; max-width:1180px; margin-left:auto; margin-right:auto;}
 
-  .wrap{max-width:1180px; margin:-40px auto 60px; padding:0 24px;}
+  .wrap{max-width:1180px; margin:-52px auto 60px; padding:0 24px; position:relative; z-index:2;}
 
-  .kpi-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:22px;}
+  .kpi-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px;}
   .kpi{
     background:var(--paper); border-radius:var(--radius); border:1px solid var(--line);
     box-shadow:var(--shadow); padding:20px 22px;
@@ -56,19 +63,43 @@
   .kpi .value{font-family:'Fraunces'; font-size:2rem; font-weight:700; color:var(--forest-dark); margin-top:6px;}
   .kpi .sub{font-size:.78rem; color:var(--muted); margin-top:4px;}
   .badge{display:inline-block; padding:2px 10px; border-radius:20px; font-size:.72rem; font-weight:700; margin-top:6px;}
-  .badge.baik-sekali{background:rgba(31,77,54,.12); color:var(--forest);}
+  .badge.sangat-baik{background:rgba(31,77,54,.12); color:var(--forest);}
   .badge.baik{background:rgba(200,145,22,.14); color:#8a660f;}
-  .badge.kurang{background:rgba(179,67,43,.12); color:var(--danger);}
+  .badge.kurang{background:rgba(193,101,46,.14); color:var(--orange);}
+  .badge.tidak-baik{background:rgba(179,67,43,.12); color:var(--danger);}
 
   .grid-2{display:grid; grid-template-columns:1.3fr 1fr; gap:18px; margin-bottom:18px;}
   .card{
     background:var(--paper); border-radius:var(--radius); border:1px solid var(--line);
-    box-shadow:var(--shadow); padding:22px;
+    box-shadow:var(--shadow); padding:22px; position:relative; margin-bottom:18px;
   }
-  .card h2{font-size:1.05rem; color:var(--forest-dark); font-weight:600; margin-bottom:4px;}
+  .card h2{font-size:1.05rem; color:var(--forest-dark); font-weight:600; margin-bottom:4px; padding-right:36px;}
   .card .card-desc{font-size:.8rem; color:var(--muted); margin-bottom:16px;}
   .chart-box{position:relative; height:280px;}
   .chart-box.tall{height:340px;}
+  .chart-box.short{height:230px;}
+
+  .chart-dl{
+    position:absolute; top:20px; right:20px; width:30px; height:30px; border-radius:8px;
+    border:1px solid var(--line); background:#fff; cursor:pointer; color:var(--forest);
+    font-size:.9rem; display:flex; align-items:center; justify-content:center; line-height:1;
+  }
+  .chart-dl:hover{background:var(--cream);}
+
+  /* ---------- ring / persentase ---------- */
+  .ring-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:14px;}
+  .ring-item{text-align:center; padding:10px 6px; border-radius:12px; position:relative;}
+  .ring-item.overall{background:rgba(200,145,22,.07); border:1px solid rgba(200,145,22,.25);}
+  .ring{
+    width:84px; height:84px; border-radius:50%; margin:0 auto 10px; position:relative;
+    background:conic-gradient(var(--ring-color, #1F4D36) calc(var(--pct,0)*1%), #E4DDC9 0);
+  }
+  .ring::before{content:""; position:absolute; inset:7px; background:#fff; border-radius:50%;}
+  .ring span{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Fraunces'; font-weight:700; font-size:.98rem; color:var(--forest-dark);}
+  .ring-item .rlabel{font-size:.75rem; font-weight:600; color:var(--ink); margin-bottom:3px; line-height:1.25;}
+  .ring-item .rtag{font-size:.62rem; font-weight:700; display:inline-block; margin-top:2px; padding:1px 7px; border-radius:20px;}
+  .rtag.best{background:rgba(31,77,54,.12); color:var(--forest);}
+  .rtag.worst{background:rgba(179,67,43,.1); color:var(--danger);}
 
   table{width:100%; border-collapse:collapse; font-size:.86rem;}
   thead th{
@@ -93,9 +124,7 @@
   }
   .tab-btn.active{background:var(--forest); color:#fff; border-color:var(--forest);}
   .open-list{max-height:340px; overflow-y:auto; display:flex; flex-direction:column; gap:10px;}
-  .open-item{
-    border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:#fffef9;
-  }
+  .open-item{border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:#fffef9;}
   .open-item .meta{font-size:.72rem; color:var(--muted); margin-bottom:4px; font-weight:600;}
   .open-item .txt{font-size:.87rem; color:var(--ink);}
   .empty{color:var(--muted); font-size:.85rem; text-align:center; padding:30px 0;}
@@ -103,20 +132,51 @@
   .table-wrap{max-height:420px; overflow:auto; border:1px solid var(--line); border-radius:12px;}
   .table-wrap table thead{position:sticky; top:0; background:#fff; z-index:1;}
 
-  .loader{
-    max-width:1180px; margin:60px auto; text-align:center; color:var(--muted); font-size:.9rem;
+  .loader{max-width:1180px; margin:60px auto; text-align:center; color:var(--muted); font-size:.9rem; padding:0 24px;}
+  .warn-banner{
+    max-width:1180px; margin:0 auto 18px; background:rgba(193,101,46,.1); border:1px solid rgba(193,101,46,.3);
+    color:var(--orange); font-size:.82rem; padding:12px 16px; border-radius:12px;
   }
   footer{text-align:center; color:var(--muted); font-size:.78rem; padding:20px 0 40px;}
+  .hidden{display:none !important;}
 
   @media (max-width:900px){
     .kpi-grid{grid-template-columns:repeat(2,1fr);}
     .grid-2{grid-template-columns:1fr;}
+    .ring-grid{grid-template-columns:repeat(3,1fr); row-gap:18px;}
+  }
+
+  /* ---------- cetak / PDF ---------- */
+  @media print{
+    body{background:#fff !important;}
+    header.top{background:#fff !important; color:var(--ink) !important; padding:6px 0 14px;}
+    .hero-bg{display:none !important;}
+    .brand .mark{background:none !important;}
+    .brand h1, .brand p{color:var(--ink) !important;}
+    .actions, .updated, .chart-dl, .search-input, .tabs{display:none !important;}
+    .print-only{display:block !important;}
+    .wrap{margin-top:6px;}
+    .card, .kpi{box-shadow:none !important; border:1px solid #ccc !important; break-inside:avoid;}
+    .chart-box{height:200px !important;}
+    .chart-box.tall{height:260px !important;}
+    a[href]:after{content:"";}
   }
 </style>
 </head>
 <body>
 
 <header class="top">
+  <svg class="hero-bg" viewBox="0 0 1180 260" preserveAspectRatio="none" aria-hidden="true">
+    <circle cx="1030" cy="60" r="46" fill="#E8C468" opacity=".35"/>
+    <path d="M0,190 C150,160 300,205 460,180 C620,155 760,195 920,175 C1030,160 1110,178 1180,168 L1180,260 L0,260 Z" fill="#2C6349" opacity=".55"/>
+    <path d="M0,215 C160,195 320,225 480,208 C650,190 800,222 960,205 C1050,196 1120,210 1180,202 L1180,260 L0,260 Z" fill="#C89116" opacity=".25"/>
+    <path d="M0,235 C180,222 340,242 520,232 C700,222 860,240 1040,228 C1090,225 1140,232 1180,228 L1180,260 L0,260 Z" fill="#14342A" opacity=".6"/>
+    <g opacity=".4" stroke="#E8C468" stroke-width="2" stroke-linecap="round">
+      <path d="M120,178 q3,-16 -2,-28"/><path d="M118,150 q10,-6 16,-16"/><path d="M118,150 q-9,-8 -13,-19"/>
+      <path d="M300,200 q3,-16 -2,-28"/><path d="M298,172 q10,-6 16,-16"/><path d="M298,172 q-9,-8 -13,-19"/>
+      <path d="M980,192 q3,-16 -2,-28"/><path d="M978,164 q10,-6 16,-16"/><path d="M978,164 q-9,-8 -13,-19"/>
+    </g>
+  </svg>
   <div class="topbar">
     <div class="brand">
       <div class="mark">
@@ -130,17 +190,25 @@
     <div class="actions">
       <select id="filterKecamatan"><option value="">Semua Kecamatan</option></select>
       <select id="filterDesa"><option value="">Semua Desa</option></select>
+      <button class="btn-tool" id="btnDownloadCsv" title="Unduh data sebagai CSV">⬇ CSV</button>
+      <button class="btn-tool" id="btnPrint" title="Cetak / simpan sebagai PDF">🖨 Cetak</button>
       <button class="btn-refresh" id="btnRefresh">↻ Muat Ulang</button>
     </div>
   </div>
-  <div class="topbar" style="margin-top:2px;">
-    <div class="updated" id="updatedAt"></div>
-  </div>
+  <div class="updated" id="updatedAt"></div>
 </header>
+
+<div class="print-only" style="text-align:center; margin:10px 0 4px; font-size:.8rem; color:#555;">
+  Dicetak dari Dashboard SIPANTAS — <span id="printDate"></span>
+</div>
 
 <div class="loader" id="loader">Memuat data dari spreadsheet…</div>
 
-<div class="wrap hidden" id="dashView" style="display:none;">
+<div class="wrap" id="dashView" style="display:none;">
+
+  <div class="warn-banner hidden" id="chartWarning">
+    Grafik interaktif gagal dimuat (kemungkinan koneksi ke CDN diblokir jaringan/ad-blocker). Ringkasan angka, tabel, dan persentase di bawah tetap bisa dilihat. Coba klik "Muat Ulang", atau nonaktifkan ad-blocker/VPN lalu refresh halaman.
+  </div>
 
   <div class="kpi-grid">
     <div class="kpi">
@@ -165,33 +233,50 @@
     </div>
   </div>
 
+  <div class="card">
+    <h2>Persentase Kepuasan per Aspek</h2>
+    <p class="card-desc">Indeks tiap aspek dalam persen (0–100%). Aspek dengan persentase tertinggi diberi label "Terbaik", terendah diberi label "Perlu Perhatian".</p>
+    <div class="ring-grid" id="ringGrid"></div>
+  </div>
+
   <div class="grid-2">
     <div class="card">
+      <button class="chart-dl" data-chart="aspek" title="Unduh gambar grafik">⬇</button>
       <h2>Rata-rata Skor per Aspek</h2>
       <p class="card-desc">Skala 1–5, semakin tinggi semakin puas.</p>
       <div class="chart-box"><canvas id="chartAspek"></canvas></div>
     </div>
     <div class="card">
+      <button class="chart-dl" data-chart="radar" title="Unduh gambar grafik">⬇</button>
       <h2>Profil Kepuasan (Radar)</h2>
       <p class="card-desc">Perbandingan keempat aspek sekaligus.</p>
       <div class="chart-box"><canvas id="chartRadar"></canvas></div>
     </div>
   </div>
 
+  <div class="card">
+    <button class="chart-dl" data-chart="distribusi" title="Unduh gambar grafik">⬇</button>
+    <h2>Distribusi Jawaban per Aspek (%)</h2>
+    <p class="card-desc">Komposisi jawaban STS–SS pada tiap aspek, dalam persen.</p>
+    <div class="chart-box short"><canvas id="chartDistribusi"></canvas></div>
+  </div>
+
   <div class="grid-2">
     <div class="card">
+      <button class="chart-dl" data-chart="pernyataan" title="Unduh gambar grafik">⬇</button>
       <h2>Peringkat Pernyataan</h2>
       <p class="card-desc">Rata-rata skor tiap pernyataan, dari tertinggi ke terendah.</p>
       <div class="chart-box tall"><canvas id="chartPernyataan"></canvas></div>
     </div>
     <div class="card">
+      <button class="chart-dl" data-chart="lanjut" title="Unduh gambar grafik">⬇</button>
       <h2>Kesimpulan: Lanjutkan Program?</h2>
       <p class="card-desc">Persetujuan responden terhadap kelanjutan program.</p>
       <div class="chart-box"><canvas id="chartLanjut"></canvas></div>
     </div>
   </div>
 
-  <div class="card" style="margin-bottom:18px;">
+  <div class="card">
     <h2>Daftar Responden</h2>
     <p class="card-desc">Skor merupakan rata-rata dari 12 pernyataan kepuasan (skala 1–5) milik responden tersebut.</p>
     <input type="text" class="search-input" id="searchResponden" placeholder="Cari nama petani, kelompok tani, atau desa/kecamatan…">
@@ -247,12 +332,15 @@
     b4_1:'Pemasangan libatkan petani', b4_2:'Rutin dirawat/dibersihkan', b4_3:'Puas keseluruhan program'
   };
   const ALL_Q = Object.keys(QUESTION_LABELS);
-
   const PALETTE = ['#1F4D36', '#C89116', '#2C6349', '#6B4423'];
+  const LIKERT_COLORS = ['#B3432B', '#DC8B5B', '#E8C468', '#8FBE9E', '#1F4D36'];
+  const LIKERT_LABELS = ['STS','TS','N','S','SS'];
 
   let RAW = [];
   let charts = {};
+  let chartJsOk = false;
 
+  // ---------- utilitas ----------
   function avg(arr){ return arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : 0; }
 
   function respondenScore(row){
@@ -260,11 +348,11 @@
     return avg(vals);
   }
 
-  function ikmBadge(score100){
-    if(score100 >= 81) return {cls:'baik-sekali', text:'Sangat Baik'};
-    if(score100 >= 66) return {cls:'baik', text:'Baik'};
-    if(score100 >= 51) return {cls:'kurang', text:'Kurang Baik'};
-    return {cls:'kurang', text:'Tidak Baik'};
+  function scoreMeta(pct){
+    if(pct >= 81) return {cls:'sangat-baik', label:'Sangat Baik', color:'#1F4D36'};
+    if(pct >= 66) return {cls:'baik', label:'Baik', color:'#C89116'};
+    if(pct >= 51) return {cls:'kurang', label:'Kurang Baik', color:'#C1652E'};
+    return {cls:'tidak-baik', label:'Tidak Baik', color:'#B3432B'};
   }
 
   function scoreColor(s){
@@ -280,28 +368,64 @@
     return d.toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric'});
   }
 
-  function loadData(){
+  function csvEscape(v){
+    if(v===undefined||v===null) return '';
+    const s = String(v).replace(/"/g,'""');
+    return /[",\n]/.test(s) ? `"${s}"` : s;
+  }
+
+  // ---------- loader Chart.js dengan fallback multi-CDN ----------
+  function loadScript(src){
+    return new Promise((resolve, reject)=>{
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => resolve(true);
+      s.onerror = () => reject(new Error('gagal memuat ' + src));
+      document.head.appendChild(s);
+    });
+  }
+  async function ensureChartJs(){
+    if (window.Chart) return true;
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js',
+      'https://unpkg.com/chart.js@4.4.4/dist/chart.umd.min.js'
+    ];
+    for (const url of urls){
+      try { await loadScript(url); if (window.Chart) return true; } catch(e){ /* coba CDN berikutnya */ }
+    }
+    return false;
+  }
+  function nextFrame(){
+    // dua rAF berturut-turut memastikan layout sudah "flush" sebelum Chart.js membaca ukuran canvas
+    return new Promise(res => requestAnimationFrame(()=> requestAnimationFrame(res)));
+  }
+
+  // ---------- ambil data ----------
+  async function loadData(){
     document.getElementById('loader').style.display = 'block';
+    document.getElementById('loader').textContent = 'Memuat data dari spreadsheet…';
     document.getElementById('dashView').style.display = 'none';
 
-    fetch(SCRIPT_URL + '?action=getData')
-      .then(r => r.json())
-      .then(res => {
-        RAW = res.data || [];
-        document.getElementById('loader').style.display = 'none';
-        document.getElementById('dashView').style.display = 'block';
-        document.getElementById('updatedAt').textContent = 'Terakhir dimuat: ' + new Date().toLocaleString('id-ID');
-        // beri jeda satu frame agar browser selesai menghitung ukuran elemen
-        // sebelum Chart.js membaca lebar/tinggi canvas (kalau tidak, chart render 0px / kosong)
-        requestAnimationFrame(() => {
-          populateFilter();
-          render();
-        });
-      })
-      .catch(err => {
-        document.getElementById('loader').innerHTML =
-          'Gagal memuat data. Pastikan SCRIPT_URL sudah diisi dengan URL Web App Apps Script yang benar, dan sudah di-deploy dengan akses "Anyone".<br><br><code>' + err + '</code>';
-      });
+    chartJsOk = await ensureChartJs();
+
+    try{
+      const r = await fetch(SCRIPT_URL + '?action=getData');
+      const res = await r.json();
+      RAW = res.data || [];
+      document.getElementById('loader').style.display = 'none';
+      document.getElementById('dashView').style.display = 'block';
+      document.getElementById('updatedAt').textContent = 'Terakhir dimuat: ' + new Date().toLocaleString('id-ID');
+      document.getElementById('printDate').textContent = new Date().toLocaleString('id-ID');
+      document.getElementById('chartWarning').classList.toggle('hidden', chartJsOk);
+
+      await nextFrame();
+      populateFilter();
+      render();
+    }catch(err){
+      document.getElementById('loader').innerHTML =
+        'Gagal memuat data. Pastikan SCRIPT_URL sudah diisi dengan URL Web App Apps Script yang benar, dan sudah di-deploy dengan akses "Anyone".<br><br><code>' + err + '</code>';
+    }
   }
 
   function populateFilter(){
@@ -325,46 +449,92 @@
     return RAW.filter(r => (!kec || r.kecamatan === kec) && (!desa || r.desa === desa));
   }
 
+  function aspekAverages(data){
+    return ASPEK_DEF.map(a=>{
+      const vals = [];
+      data.forEach(r => a.qs.forEach(q => { if(Number(r[q])) vals.push(Number(r[q])); }));
+      return { key:a.key, label:a.label, avg: avg(vals) };
+    });
+  }
+
+  // ---------- render utama ----------
   function render(){
     const data = currentData();
 
-    // KPI
     document.getElementById('kpiTotal').textContent = data.length;
     const desaSet = new Set(data.map(r=> (r.desa||'') + '|' + (r.kecamatan||'')).filter(k=>k!=='|'));
     document.getElementById('kpiDesa').textContent = desaSet.size;
 
     const allScores = data.map(respondenScore).filter(s=>s>0);
-    const ikm = avg(allScores) / 5 * 100;
-    document.getElementById('kpiIkm').textContent = data.length ? ikm.toFixed(1) : '–';
-    const badge = ikmBadge(ikm);
+    const ikmPct = avg(allScores) / 5 * 100;
+    document.getElementById('kpiIkm').textContent = data.length ? ikmPct.toFixed(1) : '–';
+    const meta = scoreMeta(ikmPct);
     const badgeEl = document.getElementById('kpiIkmBadge');
-    badgeEl.textContent = data.length ? badge.text : '';
-    badgeEl.className = 'badge ' + badge.cls;
+    badgeEl.textContent = data.length ? meta.label : '';
+    badgeEl.className = 'badge ' + meta.cls;
 
     const setuju = data.filter(r => r.d_lanjut === 'Ya').length;
     document.getElementById('kpiSetuju').textContent = data.length ? Math.round(setuju/data.length*100) + '%' : '–';
     document.getElementById('kpiSetujuSub').textContent = setuju + ' dari ' + data.length + ' responden';
 
-    renderAspekChart(data);
-    renderRadarChart(data);
-    renderPernyataanChart(data);
-    renderLanjutChart(data);
+    renderRings(data, ikmPct);
+
+    if(chartJsOk){
+      renderAspekChart(data);
+      renderRadarChart(data);
+      renderDistribusiChart(data);
+      renderPernyataanChart(data);
+      renderLanjutChart(data);
+    }
+
     renderTable(data);
     renderOpenList(data, document.querySelector('.tab-btn.active').dataset.tab);
   }
 
-  function renderAspekChart(data){
-    const labels = ASPEK_DEF.map(a=>a.label);
-    const values = ASPEK_DEF.map(a=>{
-      const vals = [];
-      data.forEach(r => a.qs.forEach(q => { if(Number(r[q])) vals.push(Number(r[q])); }));
-      return avg(vals);
+  // ---------- ring persentase per aspek ----------
+  function renderRings(data, ikmPct){
+    const grid = document.getElementById('ringGrid');
+    const aspects = aspekAverages(data).map(a => ({...a, pct: (a.avg/5*100) || 0}));
+    const sorted = [...aspects].sort((a,b)=>b.pct - a.pct);
+    const bestKey = data.length && sorted.length ? sorted[0].key : null;
+    const worstKey = data.length && sorted.length > 1 ? sorted[sorted.length-1].key : null;
+
+    const overallMeta = scoreMeta(ikmPct);
+    let html = `
+      <div class="ring-item overall">
+        <div class="ring" style="--pct:${data.length ? ikmPct.toFixed(0) : 0}; --ring-color:${overallMeta.color}">
+          <span>${data.length ? ikmPct.toFixed(0)+'%' : '–'}</span>
+        </div>
+        <div class="rlabel">IKM Keseluruhan</div>
+        <span class="rtag" style="background:${overallMeta.color}22; color:${overallMeta.color}">${data.length ? overallMeta.label : '-'}</span>
+      </div>`;
+
+    aspects.forEach(a=>{
+      const m = scoreMeta(a.pct);
+      let tag = '';
+      if(a.key === bestKey) tag = '<span class="rtag best">⭐ Terbaik</span>';
+      else if(a.key === worstKey) tag = '<span class="rtag worst">⚠ Perlu Perhatian</span>';
+      html += `
+        <div class="ring-item">
+          <div class="ring" style="--pct:${data.length ? a.pct.toFixed(0) : 0}; --ring-color:${m.color}">
+            <span>${data.length ? a.pct.toFixed(0)+'%' : '–'}</span>
+          </div>
+          <div class="rlabel">${a.label}</div>
+          ${tag}
+        </div>`;
     });
+
+    grid.innerHTML = html;
+  }
+
+  // ---------- grafik-grafik (butuh Chart.js) ----------
+  function renderAspekChart(data){
+    const aspects = aspekAverages(data);
     const ctx = document.getElementById('chartAspek');
     if(charts.aspek) charts.aspek.destroy();
     charts.aspek = new Chart(ctx, {
       type:'bar',
-      data:{ labels, datasets:[{ data:values, backgroundColor: PALETTE, borderRadius:8, maxBarThickness:56 }]},
+      data:{ labels: aspects.map(a=>a.label), datasets:[{ data: aspects.map(a=>a.avg), backgroundColor: PALETTE, borderRadius:8, maxBarThickness:56 }]},
       options:{
         plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: c => 'Rata-rata: ' + c.parsed.y.toFixed(2) } } },
         scales:{ y:{ beginAtZero:true, max:5, ticks:{stepSize:1} }, x:{ grid:{display:false} } }
@@ -373,23 +543,50 @@
   }
 
   function renderRadarChart(data){
-    const labels = ASPEK_DEF.map(a=>a.label);
-    const values = ASPEK_DEF.map(a=>{
-      const vals = [];
-      data.forEach(r => a.qs.forEach(q => { if(Number(r[q])) vals.push(Number(r[q])); }));
-      return avg(vals);
-    });
+    const aspects = aspekAverages(data);
     const ctx = document.getElementById('chartRadar');
     if(charts.radar) charts.radar.destroy();
     charts.radar = new Chart(ctx, {
       type:'radar',
-      data:{ labels, datasets:[{
-        data: values, label:'Skor rata-rata',
+      data:{ labels: aspects.map(a=>a.label), datasets:[{
+        data: aspects.map(a=>a.avg), label:'Skor rata-rata',
         backgroundColor:'rgba(200,145,22,.2)', borderColor:'#C89116', pointBackgroundColor:'#1F4D36'
       }]},
       options:{
         plugins:{ legend:{display:false} },
         scales:{ r:{ min:0, max:5, ticks:{stepSize:1}, grid:{color:'#E4DDC9'} } }
+      }
+    });
+  }
+
+  function renderDistribusiChart(data){
+    const labels = ASPEK_DEF.map(a=>a.label);
+    const datasets = [1,2,3,4,5].map((val, i) => {
+      const values = ASPEK_DEF.map(a=>{
+        let count = 0, total = 0;
+        data.forEach(r => a.qs.forEach(q => {
+          const v = Number(r[q]);
+          if(v){ total++; if(v === val) count++; }
+        }));
+        return total ? (count/total*100) : 0;
+      });
+      return { label: LIKERT_LABELS[i], data: values, backgroundColor: LIKERT_COLORS[i], stack:'s' };
+    });
+    const ctx = document.getElementById('chartDistribusi');
+    if(charts.distribusi) charts.distribusi.destroy();
+    charts.distribusi = new Chart(ctx, {
+      type:'bar',
+      data:{ labels, datasets },
+      options:{
+        indexAxis:'y',
+        plugins:{
+          legend:{ position:'bottom', labels:{ boxWidth:12, font:{size:11} } },
+          tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + c.parsed.x.toFixed(0) + '%' } }
+        },
+        scales:{
+          x:{ stacked:true, min:0, max:100, ticks:{ callback:v=>v+'%' } },
+          y:{ stacked:true, grid:{display:false} }
+        }
       }
     });
   }
@@ -428,6 +625,7 @@
     });
   }
 
+  // ---------- tabel & jawaban terbuka ----------
   function renderTable(data){
     const tbody = document.querySelector('#tblResponden tbody');
     const searchVal = document.getElementById('searchResponden').value.toLowerCase();
@@ -476,15 +674,46 @@
       </div>`).join('');
   }
 
+  // ---------- unduh CSV ----------
+  function downloadCSV(){
+    const data = currentData();
+    if(!data.length){ alert('Tidak ada data untuk diunduh.'); return; }
+    const cols = ['tanggal_survei','kelompok_tani','nama_petani','desa','kecamatan','luas_lahan', ...ALL_Q, 'c_kelebihan','c_kekurangan','c_saran','d_lanjut','d_alasan'];
+    const header = ['Tanggal Survei','Kelompok Tani','Nama Petani','Desa','Kecamatan','Luas Lahan (Ha)', ...ALL_Q.map(q=>QUESTION_LABELS[q]), 'Kelebihan','Kekurangan','Saran','Lanjut','Alasan'];
+    const rows = data.map(r => cols.map(c => csvEscape(r[c])));
+    const csv = [header, ...rows].map(r=>r.join(',')).join('\r\n');
+    const blob = new Blob(['\uFEFF' + csv], { type:'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sipantas-hasil-survei-' + new Date().toISOString().slice(0,10) + '.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ---------- event listeners ----------
   document.getElementById('filterKecamatan').addEventListener('change', () => { populateFilter(); render(); });
   document.getElementById('filterDesa').addEventListener('change', render);
   document.getElementById('btnRefresh').addEventListener('click', loadData);
+  document.getElementById('btnDownloadCsv').addEventListener('click', downloadCSV);
+  document.getElementById('btnPrint').addEventListener('click', () => window.print());
   document.getElementById('searchResponden').addEventListener('input', () => renderTable(currentData()));
   document.querySelectorAll('.tab-btn').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
       btn.classList.add('active');
       renderOpenList(currentData(), btn.dataset.tab);
+    });
+  });
+  document.querySelectorAll('.chart-dl').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const key = btn.dataset.chart;
+      const c = charts[key];
+      if(!c){ alert('Grafik belum siap diunduh.'); return; }
+      const a = document.createElement('a');
+      a.href = c.toBase64Image();
+      a.download = 'sipantas-' + key + '.png';
+      a.click();
     });
   });
 
