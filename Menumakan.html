@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>JARVIS FOOD — AI Assisted Dining</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  --bg-0:#05080a;
+  --bg-1:#080f11;
+  --bg-2:#0c1517;
+  --panel:rgba(16,26,28,0.62);
+  --panel-solid:#0e1719;
+  --border:rgba(120,220,200,0.14);
+  --border-strong:rgba(120,220,200,0.3);
+  --emerald:#3ee8b0;
+  --emerald-dim:#1f8f6d;
+  --cyan:#5fd6ff;
+  --amber:#ffb454;
+  --red:#ff6b6b;
+  --text-0:#eaf6f2;
+  --text-1:#a9c2bd;
+  --text-2:#6c8580;
+  --radius-s:10px;
+  --radius-m:16px;
+  --radius-l:26px;
+  --shadow-glow:0 0 40px rgba(62,232,176,0.10);
+  --font-display:'Space Grotesk', sans-serif;
+  --font-body:'Inter', sans-serif;
+}
+
+*{box-sizing:border-box;}
+html,body{
+  margin:0;padding:0;
+  width:100%;
+  overflow-x:hidden;
+  background:var(--bg-0);
+  color:var(--text-0);
+  font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased;
+  scroll-behavior:smooth;
+}
+body{
+  background:
+    radial-gradient(circle at 18% -10%, rgba(62,232,176,0.10), transparent 45%),
+    radial-gradient(circle at 85% 10%, rgba(95,214,255,0.08), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(62,232,176,0.05), transparent 50%),
+    var(--bg-0);
+  min-height:100vh;
+}
+::selection{background:rgba(62,232,176,0.3);}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(120,220,200,0.25);border-radius:8px;}
+button{font-family:inherit;cursor:pointer;}
+a{color:inherit;}
+img{max-width:100%;display:block;}
+:focus-visible{outline:2px solid var(--emerald);outline-offset:2px;}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;}
+}
+
+.glass{
+  background:var(--panel);
+  border:1px solid var(--border);
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+}
+
+/* ============================================================
+   LAYOUT SHELL
+   ============================================================ */
+.app{
+  max-width:1400px;
+  margin:0 auto;
+  padding:0 32px 120px;
+}
+
+/* ---------------- HEADER ---------------- */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  display:flex;align-items:center;gap:24px;
+  padding:18px 32px;
+  background:rgba(5,8,10,0.72);
+  backdrop-filter:blur(20px) saturate(140%);
+  -webkit-backdrop-filter:blur(20px) saturate(140%);
+  border-bottom:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.brand-mark{
+  width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(145deg, rgba(62,232,176,0.22), rgba(95,214,255,0.10));
+  border:1px solid var(--border-strong);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.brand-mark::before{
+  content:"";
+  width:14px;height:14px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #d3fff0, var(--emerald) 55%, var(--emerald-dim));
+  box-shadow:0 0 14px rgba(62,232,176,0.8);
+  animation:corePulse 2.6s ease-in-out infinite;
+}
+.brand-text{line-height:1.1;}
+.brand-text .name{
+  font-family:var(--font-display);
+  font-size:18px;font-weight:700;letter-spacing:0.06em;
+  background:linear-gradient(90deg, var(--text-0), var(--emerald) 90%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.brand-text .sub{font-size:10.5px;letter-spacing:0.18em;color:var(--text-2);margin-top:2px;}
+
+.search-wrap{flex:1;max-width:460px;margin:0 auto;position:relative;}
+.search-wrap input{
+  width:100%;padding:12px 16px 12px 42px;
+  border-radius:999px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,0.03);
+  color:var(--text-0);
+  font-size:14px;font-family:var(--font-body);
+  transition:border-color .2s, background .2s;
+}
+.search-wrap input::placeholder{color:var(--text-2);}
+.search-wrap input:focus{border-color:var(--border-strong);background:rgba(255,255,255,0.05);}
+.search-icon{
+  position:absolute;left:15px;top:50%;transform:translateY(-50%);
+  width:16px;height:16px;color:var(--text-2);pointer-events:none;
+}
+
+.topbar-actions{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.icon-btn{
+  position:relative;
+  width:42px;height:42px;border-radius:50%;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,0.03);
+  color:var(--text-1);
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .2s, color .2s, transform .15s, background .2s;
+}
+.icon-btn:hover{border-color:var(--border-strong);color:var(--emerald);transform:translateY(-1px);background:rgba(62,232,176,0.06);}
+.icon-btn.active{color:var(--bg-0);background:var(--emerald);border-color:var(--emerald);box-shadow:0 0 18px rgba(62,232,176,0.45);}
+.icon-btn svg{width:19px;height:19px;}
+.badge{
+  position:absolute;top:-4px;right:-4px;
+  min-width:18px;height:18px;padding:0 4px;
+  border-radius:999px;
+  background:var(--emerald);color:#04231a;
+  font-size:10.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--bg-0);
+}
+
+/* ---------------- HERO / AI CORE ---------------- */
+.hero{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:64px 20px 40px;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11.5px;letter-spacing:0.14em;color:var(--emerald);
+  background:rgba(62,232,176,0.08);border:1px solid rgba(62,232,176,0.22);
+  padding:6px 14px;border-radius:999px;margin-bottom:22px;
+}
+.dot-live{width:6px;height:6px;border-radius:50%;background:var(--emerald);box-shadow:0 0 8px var(--emerald);animation:blink 1.8s ease-in-out infinite;}
+
+.hero h1{
+  font-family:var(--font-display);
+  font-weight:600;
+  font-size:clamp(28px,5vw,50px);
+  line-height:1.08;
+  margin:0;
+  color:var(--text-0);
+}
+.hero h1 span{color:var(--text-1);font-weight:400;}
+.hero p.big{
+  font-family:var(--font-display);
+  font-size:clamp(20px,3vw,30px);
+  font-weight:500;
+  color:var(--text-1);
+  margin:6px 0 0;
+}
+
+/* AI Core visual */
+.core-stage{
+  width:220px;height:220px;position:relative;
+  margin:44px auto 26px;
+  display:flex;align-items:center;justify-content:center;
+}
+.core-ring{
+  position:absolute;border-radius:50%;
+  border:1px solid var(--border);
+}
+.core-ring.r1{width:220px;height:220px;border-color:rgba(62,232,176,0.14);animation:spin 22s linear infinite;}
+.core-ring.r2{width:178px;height:178px;border-color:rgba(95,214,255,0.16);border-style:dashed;animation:spin 16s linear infinite reverse;}
+.core-ring.r3{width:140px;height:140px;border-color:rgba(62,232,176,0.22);animation:spin 30s linear infinite;}
+.core-ring.r1::after,.core-ring.r3::after{
+  content:"";position:absolute;width:6px;height:6px;border-radius:50%;
+  background:var(--emerald);box-shadow:0 0 10px var(--emerald);
+  top:-3px;left:50%;margin-left:-3px;
+}
+.core-orb{
+  width:96px;height:96px;border-radius:50%;position:relative;z-index:2;
+  background:radial-gradient(circle at 32% 28%, rgba(255,255,255,0.9), var(--emerald) 42%, var(--emerald-dim) 75%, rgba(6,20,16,0.9) 100%);
+  box-shadow:0 0 50px rgba(62,232,176,0.55), 0 0 110px rgba(62,232,176,0.22), inset 0 0 18px rgba(255,255,255,0.35);
+  animation:corePulse 2.6s ease-in-out infinite;
+  transition:background .4s, box-shadow .4s;
+}
+.core-orb::before{
+  content:"";position:absolute;inset:-14px;border-radius:50%;
+  border:1px solid rgba(62,232,176,0.35);
+  animation:ripple 2.6s ease-out infinite;
+}
+.core-particles span{
+  position:absolute;width:3px;height:3px;border-radius:50%;
+  background:var(--cyan);opacity:0.7;
+  animation:orbit linear infinite;
+}
+/* particle orbits, staggered */
+.core-particles span:nth-child(1){animation-duration:7s; top:50%; left:50%; --r:100px; --o:0deg;}
+.core-particles span:nth-child(2){animation-duration:9s; top:50%; left:50%; --r:85px; --o:120deg;}
+.core-particles span:nth-child(3){animation-duration:11s; top:50%; left:50%; --r:108px; --o:240deg;}
+.core-particles span:nth-child(4){animation-duration:8s; top:50%; left:50%; --r:70px; --o:60deg;}
+.core-particles span:nth-child(5){animation-duration:13s; top:50%; left:50%; --r:95px; --o:200deg;}
+
+/* Core states */
+.core-stage[data-state="listening"] .core-orb{
+  background:radial-gradient(circle at 32% 28%, #fff, var(--cyan) 42%, #12617f 75%, rgba(4,16,22,0.9) 100%);
+  box-shadow:0 0 60px rgba(95,214,255,0.6), 0 0 130px rgba(95,214,255,0.25), inset 0 0 18px rgba(255,255,255,0.4);
+  animation:corePulseFast 1s ease-in-out infinite;
+}
+.core-stage[data-state="thinking"] .core-ring{animation-duration:4s;}
+.core-stage[data-state="thinking"] .core-orb{
+  background:radial-gradient(circle at 32% 28%, #fff, var(--amber) 42%, #7a4c12 75%, rgba(20,14,4,0.9) 100%);
+  box-shadow:0 0 60px rgba(255,180,84,0.55), 0 0 120px rgba(255,180,84,0.2), inset 0 0 18px rgba(255,255,255,0.35);
+  animation:corePulseFast 0.7s ease-in-out infinite;
+}
+.core-stage[data-state="gesture"] .core-orb{
+  background:radial-gradient(circle at 32% 28%, #fff, #b98bff 42%, #4a2a80 75%, rgba(12,4,20,0.9) 100%);
+  box-shadow:0 0 60px rgba(185,139,255,0.55), 0 0 120px rgba(185,139,255,0.2), inset 0 0 18px rgba(255,255,255,0.35);
+}
+
+.waveform{
+  display:flex;align-items:flex-end;gap:3px;height:20px;margin-top:18px;opacity:0;transition:opacity .3s;
+}
+.waveform.active{opacity:1;}
+.waveform span{
+  width:3px;border-radius:2px;background:var(--emerald);
+  animation:wave 0.9s ease-in-out infinite;
+}
+.waveform span:nth-child(1){height:6px;animation-delay:0s;}
+.waveform span:nth-child(2){height:14px;animation-delay:0.1s;}
+.waveform span:nth-child(3){height:20px;animation-delay:0.2s;}
+.waveform span:nth-child(4){height:10px;animation-delay:0.3s;}
+.waveform span:nth-child(5){height:16px;animation-delay:0.4s;}
+.waveform span:nth-child(6){height:8px;animation-delay:0.5s;}
+
+.core-status{
+  margin-top:16px;font-size:12.5px;letter-spacing:0.1em;color:var(--emerald);
+  display:flex;align-items:center;gap:8px;font-family:var(--font-display);
+}
+.core-status .d{width:6px;height:6px;border-radius:50%;background:var(--emerald);box-shadow:0 0 8px var(--emerald);animation:blink 1.8s infinite;}
+.jarvis-line{
+  max-width:480px;margin:14px auto 0;color:var(--text-1);font-size:14.5px;line-height:1.6;
+  min-height:24px;
+}
+.jarvis-line .cursor{display:inline-block;width:7px;height:14px;background:var(--emerald);margin-left:2px;vertical-align:-2px;animation:blink 0.9s steps(1) infinite;}
+
+.hero-controls{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;justify-content:center;}
+.btn{
+  font-family:var(--font-body);font-weight:600;font-size:13.5px;
+  padding:12px 22px;border-radius:999px;border:1px solid var(--border);
+  background:rgba(255,255,255,0.03);color:var(--text-0);
+  display:inline-flex;align-items:center;gap:8px;
+  transition:transform .15s, border-color .2s, background .2s, box-shadow .2s;
+}
+.btn:hover{transform:translateY(-1px);border-color:var(--border-strong);}
+.btn svg{width:16px;height:16px;}
+.btn-primary{
+  background:linear-gradient(120deg, var(--emerald), #23c795);
+  color:#03211a;border-color:transparent;
+  box-shadow:0 8px 24px rgba(62,232,176,0.25);
+}
+.btn-primary:hover{box-shadow:0 10px 30px rgba(62,232,176,0.38);}
+.btn-ghost.active{border-color:var(--emerald);color:var(--emerald);background:rgba(62,232,176,0.08);}
+
+/* ---------------- CATEGORY BAR ---------------- */
+.category-bar{
+  display:flex;gap:10px;overflow-x:auto;padding:36px 2px 8px;
+  scrollbar-width:none;
+}
+.category-bar::-webkit-scrollbar{display:none;}
+.chip{
+  flex-shrink:0;
+  padding:9px 18px;border-radius:999px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,0.02);
+  color:var(--text-1);font-size:13px;font-weight:600;letter-spacing:0.03em;
+  transition:all .2s;
+  white-space:nowrap;
+}
+.chip:hover{border-color:var(--border-strong);color:var(--text-0);}
+.chip.active{
+  background:var(--emerald);color:#03211a;border-color:var(--emerald);
+  box-shadow:0 0 16px rgba(62,232,176,0.35);
+}
+
+/* ---------------- MENU GRID ---------------- */
+.section-title{
+  display:flex;align-items:baseline;justify-content:space-between;
+  margin:8px 0 18px;
+}
+.section-title h2{font-family:var(--font-display);font-size:20px;font-weight:600;margin:0;color:var(--text-0);}
+.section-title .count{font-size:12.5px;color:var(--text-2);}
+
+.menu-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:20px;
+}
+.food-card{
+  border-radius:var(--radius-m);
+  overflow:hidden;position:relative;
+  border:1px solid var(--border);
+  background:var(--panel-solid);
+  cursor:pointer;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1), border-color .28s, box-shadow .28s;
+}
+.food-card:hover, .food-card.gesture-hover{
+  transform:translateY(-6px);
+  border-color:var(--border-strong);
+  box-shadow:0 18px 36px rgba(0,0,0,0.4), 0 0 0 1px rgba(62,232,176,0.15), var(--shadow-glow);
+}
+.food-card.highlighted{
+  border-color:var(--emerald);
+  box-shadow:0 0 0 1px var(--emerald), 0 0 30px rgba(62,232,176,0.4);
+  animation:highlightPulse 1.6s ease-in-out 2;
+}
+.food-media{
+  height:150px;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  font-size:52px;
+}
+.food-media .emoji{transition:transform .4s ease;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.5));}
+.food-card:hover .food-media .emoji{transform:scale(1.14) rotate(-3deg);}
+.food-media::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(8,15,17,0.5) 100%);
+}
+.spicy-tag{
+  position:absolute;top:10px;left:10px;z-index:2;
+  font-size:10.5px;font-weight:700;letter-spacing:0.05em;
+  padding:4px 9px;border-radius:999px;
+  background:rgba(255,107,107,0.16);border:1px solid rgba(255,107,107,0.4);color:#ff9b9b;
+  display:flex;align-items:center;gap:4px;
+}
+.rating-tag{
+  position:absolute;top:10px;right:10px;z-index:2;
+  font-size:11px;font-weight:700;
+  padding:4px 9px;border-radius:999px;
+  background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.12);color:#ffd479;
+  backdrop-filter:blur(6px);
+}
+.food-body{padding:14px 16px 16px;}
+.food-cat{font-size:10.5px;letter-spacing:0.12em;color:var(--emerald);margin-bottom:5px;font-weight:600;}
+.food-name{font-family:var(--font-display);font-size:15.5px;font-weight:600;color:var(--text-0);margin-bottom:8px;line-height:1.25;}
+.food-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;}
+.food-price{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--text-0);}
+.add-btn{
+  width:34px;height:34px;border-radius:50%;
+  border:1px solid var(--border-strong);
+  background:rgba(62,232,176,0.08);color:var(--emerald);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .18s, background .2s, color .2s;
+}
+.add-btn:hover, .add-btn.gesture-hover{background:var(--emerald);color:#03211a;transform:scale(1.08);}
+.add-btn svg{width:16px;height:16px;}
+.add-btn.pop{animation:addPop .4s ease;}
+
+.empty-state{
+  grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text-2);
+}
+.empty-state h3{color:var(--text-1);font-family:var(--font-display);margin-bottom:6px;}
+
+/* ============================================================
+   MODAL — FOOD DETAIL
+   ============================================================ */
+.overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(3,6,7,0.72);
+  backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .25s;
+  padding:20px;
+}
+.overlay.open{opacity:1;pointer-events:auto;}
+.modal{
+  width:100%;max-width:520px;max-height:88vh;overflow-y:auto;
+  border-radius:var(--radius-l);
+  background:var(--panel-solid);
+  border:1px solid var(--border-strong);
+  transform:translateY(24px) scale(0.97);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 30px 80px rgba(0,0,0,0.55);
+}
+.overlay.open .modal{transform:translateY(0) scale(1);}
+.modal-media{
+  height:220px;display:flex;align-items:center;justify-content:center;
+  font-size:96px;position:relative;
+  background:linear-gradient(160deg, rgba(62,232,176,0.12), rgba(95,214,255,0.06));
+  border-bottom:1px solid var(--border);
+}
+.modal-close{
+  position:absolute;top:14px;right:14px;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.15);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+}
+.modal-body{padding:24px 26px 28px;}
+.modal-cat{font-size:11px;letter-spacing:0.12em;color:var(--emerald);font-weight:700;margin-bottom:6px;}
+.modal-title{font-family:var(--font-display);font-size:24px;font-weight:700;margin:0 0 8px;}
+.modal-meta{display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:13px;color:var(--text-1);}
+.modal-meta .rating{color:#ffd479;font-weight:700;}
+.modal-desc{color:var(--text-1);font-size:14px;line-height:1.65;margin-bottom:22px;}
+
+.option-group{margin-bottom:20px;}
+.option-label{font-size:11.5px;letter-spacing:0.1em;color:var(--text-2);font-weight:700;margin-bottom:10px;}
+.option-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.option-pill{
+  padding:9px 16px;border-radius:999px;border:1px solid var(--border);
+  background:rgba(255,255,255,0.02);color:var(--text-1);font-size:13px;font-weight:600;
+  transition:all .2s;
+}
+.option-pill.selected{background:var(--emerald);color:#03211a;border-color:var(--emerald);}
+.option-pill.gesture-hover{border-color:var(--cyan);}
+
+.qty-row{display:flex;align-items:center;gap:16px;}
+.qty-btn{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--border-strong);
+  background:rgba(255,255,255,0.03);color:var(--text-0);font-size:18px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.qty-btn:hover{border-color:var(--emerald);color:var(--emerald);}
+.qty-val{font-family:var(--font-display);font-size:18px;font-weight:700;min-width:24px;text-align:center;}
+
+.modal-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin-top:26px;padding-top:20px;border-top:1px solid var(--border);
+}
+.modal-total{font-family:var(--font-display);}
+.modal-total .lbl{font-size:11px;color:var(--text-2);letter-spacing:0.08em;}
+.modal-total .val{font-size:20px;font-weight:700;}
+.btn-order{
+  padding:14px 26px;border-radius:999px;border:none;
+  background:linear-gradient(120deg, var(--emerald), #23c795);
+  color:#03211a;font-weight:700;font-size:14px;
+  box-shadow:0 10px 26px rgba(62,232,176,0.3);
+  flex:1;max-width:220px;
+}
+
+/* ============================================================
+   CART PANEL
+   ============================================================ */
+.cart-overlay{
+  position:fixed;inset:0;z-index:190;background:rgba(3,6,7,0.55);
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.cart-overlay.open{opacity:1;pointer-events:auto;}
+.cart-panel{
+  position:fixed;top:0;right:0;bottom:0;z-index:191;
+  width:400px;max-width:92vw;
+  background:var(--panel-solid);
+  border-left:1px solid var(--border-strong);
+  transform:translateX(100%);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1);
+  display:flex;flex-direction:column;
+}
+.cart-panel.open{transform:translateX(0);}
+.cart-head{
+  padding:22px 22px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.cart-head h2{font-family:var(--font-display);font-size:18px;margin:0;}
+.cart-items{flex:1;overflow-y:auto;padding:16px 22px;}
+.cart-empty{text-align:center;color:var(--text-2);padding:60px 10px;}
+.cart-empty .ic{font-size:42px;margin-bottom:12px;opacity:0.5;}
+.cart-item{
+  display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);
+}
+.cart-item:last-child{border-bottom:none;}
+.cart-item .thumb{
+  width:52px;height:52px;border-radius:12px;flex-shrink:0;
+  background:rgba(62,232,176,0.08);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+}
+.cart-item .info{flex:1;min-width:0;}
+.cart-item .name{font-size:13.5px;font-weight:600;color:var(--text-0);margin-bottom:2px;}
+.cart-item .opt{font-size:11.5px;color:var(--text-2);}
+.cart-item .row{display:flex;align-items:center;justify-content:space-between;margin-top:8px;}
+.stepper{display:flex;align-items:center;gap:10px;}
+.stepper button{
+  width:24px;height:24px;border-radius:50%;border:1px solid var(--border-strong);
+  background:transparent;color:var(--text-0);font-size:13px;display:flex;align-items:center;justify-content:center;
+}
+.stepper button:hover{border-color:var(--emerald);color:var(--emerald);}
+.stepper .n{font-size:13px;font-weight:600;min-width:16px;text-align:center;}
+.cart-item .price{font-size:13.5px;font-weight:700;font-family:var(--font-display);}
+.remove-btn{color:var(--text-2);font-size:11.5px;background:none;border:none;text-decoration:underline;padding:0;}
+.remove-btn:hover{color:var(--red);}
+
+.cart-summary{padding:18px 22px 22px;border-top:1px solid var(--border);}
+.sum-row{display:flex;justify-content:space-between;font-size:13.5px;color:var(--text-1);margin-bottom:8px;}
+.sum-row.total{font-size:17px;font-weight:700;color:var(--text-0);font-family:var(--font-display);margin-top:10px;padding-top:12px;border-top:1px solid var(--border);}
+.btn-checkout{
+  width:100%;margin-top:16px;padding:15px;border-radius:999px;border:none;
+  background:linear-gradient(120deg, var(--emerald), #23c795);
+  color:#03211a;font-weight:700;font-size:14.5px;
+  box-shadow:0 10px 26px rgba(62,232,176,0.3);
+}
+.btn-checkout:disabled{opacity:0.4;box-shadow:none;cursor:not-allowed;}
+
+/* success animation */
+.success-overlay{
+  position:fixed;inset:0;z-index:300;background:rgba(3,8,7,0.85);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.success-overlay.open{opacity:1;pointer-events:auto;}
+.success-box{text-align:center;transform:scale(0.9);transition:transform .35s cubic-bezier(.2,.8,.2,1);}
+.success-overlay.open .success-box{transform:scale(1);}
+.success-ring{
+  width:100px;height:100px;border-radius:50%;margin:0 auto 22px;
+  background:radial-gradient(circle at 32% 28%, #fff, var(--emerald) 45%, var(--emerald-dim));
+  box-shadow:0 0 60px rgba(62,232,176,0.6);
+  display:flex;align-items:center;justify-content:center;
+  animation:successPop .5s cubic-bezier(.3,1.4,.6,1);
+}
+.success-ring svg{width:44px;height:44px;color:#03211a;}
+.success-box h3{font-family:var(--font-display);font-size:22px;margin:0 0 8px;}
+.success-box p{color:var(--text-1);font-size:14px;max-width:320px;margin:0 auto;}
+
+/* ============================================================
+   JARVIS FLOATING ASSISTANT
+   ============================================================ */
+.jarvis-fab{
+  position:fixed;bottom:26px;right:26px;z-index:150;
+  width:64px;height:64px;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%, rgba(255,255,255,0.9), var(--emerald) 45%, var(--emerald-dim) 90%);
+  border:none;box-shadow:0 10px 34px rgba(62,232,176,0.45);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .2s;
+}
+.jarvis-fab:hover{transform:scale(1.06) translateY(-2px);}
+.jarvis-fab svg{width:26px;height:26px;color:#03211a;}
+.jarvis-fab .ping{
+  position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(62,232,176,0.5);
+  animation:ripple 2.4s ease-out infinite;
+}
+
+.jarvis-panel{
+  position:fixed;bottom:104px;right:26px;z-index:151;
+  width:330px;max-width:88vw;border-radius:var(--radius-l);
+  padding:20px;
+  transform:translateY(16px) scale(0.96);opacity:0;pointer-events:none;
+  transition:all .25s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 24px 60px rgba(0,0,0,0.5);
+}
+.jarvis-panel.open{transform:translateY(0) scale(1);opacity:1;pointer-events:auto;}
+.jarvis-panel-head{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.jarvis-panel-head .mini-orb{
+  width:30px;height:30px;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%, #fff, var(--emerald) 45%, var(--emerald-dim));
+  box-shadow:0 0 16px rgba(62,232,176,0.6);flex-shrink:0;
+}
+.jarvis-panel-head strong{font-family:var(--font-display);font-size:15px;}
+.jarvis-panel-head span{display:block;font-size:11px;color:var(--text-2);}
+.jarvis-panel .msg{
+  font-size:13.5px;color:var(--text-1);line-height:1.6;margin:14px 0 16px;
+  min-height:20px;
+}
+.quick-cmds{display:flex;flex-wrap:wrap;gap:8px;}
+.quick-cmd{
+  flex:1 1 calc(50% - 4px);
+  padding:10px 8px;border-radius:12px;border:1px solid var(--border);
+  background:rgba(255,255,255,0.02);color:var(--text-1);font-size:11.5px;font-weight:700;letter-spacing:0.03em;
+  text-align:center;transition:all .2s;
+}
+.quick-cmd:hover, .quick-cmd.gesture-hover{border-color:var(--emerald);color:var(--emerald);background:rgba(62,232,176,0.06);}
+
+/* voice transcript toast */
+.voice-toast{
+  position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+  z-index:155;padding:14px 22px;border-radius:999px;
+  display:flex;align-items:center;gap:10px;
+  opacity:0;pointer-events:none;transition:all .25s;
+  max-width:90vw;
+}
+.voice-toast.open{opacity:1;transform:translateX(-50%) translateY(0);}
+.voice-toast .txt{font-size:13.5px;color:var(--text-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw;}
+.voice-toast .tag{font-size:10.5px;letter-spacing:0.1em;color:var(--cyan);font-weight:700;flex-shrink:0;}
+
+/* generic notice toast */
+.notice-stack{position:fixed;top:90px;left:50%;transform:translateX(-50%);z-index:250;display:flex;flex-direction:column;gap:8px;align-items:center;width:100%;pointer-events:none;}
+.notice{
+  padding:11px 20px;border-radius:999px;font-size:13px;color:var(--text-0);
+  display:flex;align-items:center;gap:8px;
+  opacity:0;transform:translateY(-8px);transition:all .3s;
+  max-width:90vw;
+}
+.notice.show{opacity:1;transform:translateY(0);}
+.notice .dot{width:6px;height:6px;border-radius:50%;background:var(--emerald);flex-shrink:0;}
+.notice.warn .dot{background:var(--amber);}
+.notice.err .dot{background:var(--red);}
+
+/* ============================================================
+   GESTURE CAMERA PANEL
+   ============================================================ */
+.gesture-panel{
+  position:fixed;top:100px;left:24px;z-index:140;
+  width:250px;border-radius:var(--radius-m);
+  overflow:hidden;
+  box-shadow:0 20px 50px rgba(0,0,0,0.5);
+  transform:scale(0.96) translateY(-8px);opacity:0;pointer-events:none;
+  transition:all .25s cubic-bezier(.2,.8,.2,1);
+  cursor:default;
+}
+.gesture-panel.open{transform:scale(1) translateY(0);opacity:1;pointer-events:auto;}
+.gesture-panel.minimized .gesture-body{display:none;}
+.gesture-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 12px;border-bottom:1px solid var(--border);
+  cursor:grab;user-select:none;
+}
+.gesture-head:active{cursor:grabbing;}
+.gesture-head .title{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:0.1em;font-weight:700;color:var(--text-1);}
+.gesture-head .title .st{width:6px;height:6px;border-radius:50%;background:var(--text-2);}
+.gesture-head .title .st.on{background:var(--emerald);box-shadow:0 0 8px var(--emerald);animation:blink 1.8s infinite;}
+.gesture-head-actions{display:flex;gap:6px;}
+.gesture-head-actions button{
+  width:20px;height:20px;border-radius:6px;border:1px solid var(--border);
+  background:rgba(255,255,255,0.03);color:var(--text-2);font-size:11px;
+  display:flex;align-items:center;justify-content:center;
+}
+.gesture-head-actions button:hover{color:var(--text-0);border-color:var(--border-strong);}
+.gesture-body{padding:10px;}
+.cam-frame{
+  position:relative;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;
+  background:#020505;border:1px solid var(--border);
+}
+.cam-frame video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);}
+.cam-frame canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);}
+.cam-placeholder{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;color:var(--text-2);font-size:11.5px;text-align:center;padding:14px;
+}
+.cam-placeholder svg{width:26px;height:26px;opacity:0.6;}
+.gesture-info{margin-top:10px;font-size:11.5px;color:var(--text-1);display:flex;flex-direction:column;gap:5px;}
+.gesture-info .row{display:flex;justify-content:space-between;}
+.gesture-info .lbl{color:var(--text-2);}
+.gesture-info .val{font-weight:700;color:var(--emerald);}
+.gesture-hint{margin-top:8px;font-size:10.5px;color:var(--text-2);line-height:1.5;}
+
+/* AIR POINTER */
+.air-pointer{
+  position:fixed;top:0;left:0;z-index:400;
+  width:26px;height:26px;border-radius:50%;
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  border:2px solid var(--emerald);
+  background:rgba(62,232,176,0.14);
+  box-shadow:0 0 18px rgba(62,232,176,0.6);
+  opacity:0;transition:opacity .2s, background .15s, border-color .15s, width .15s, height .15s;
+}
+.air-pointer.visible{opacity:1;}
+.air-pointer.pinching{
+  width:18px;height:18px;
+  background:var(--emerald);border-color:#fff;
+  box-shadow:0 0 26px rgba(62,232,176,0.9);
+}
+.air-pointer .ripple{
+  position:absolute;inset:0;border-radius:50%;border:2px solid var(--emerald);
+  opacity:0;
+}
+.air-pointer .ripple.go{animation:pointerRipple .5s ease-out;}
+.gesture-label{
+  position:fixed;z-index:401;pointer-events:none;
+  transform:translate(-50%, -140%);
+  font-size:10.5px;font-weight:700;letter-spacing:0.06em;color:#fff;
+  background:rgba(0,0,0,0.55);padding:4px 9px;border-radius:999px;
+  opacity:0;transition:opacity .15s;white-space:nowrap;
+}
+.gesture-label.show{opacity:1;}
+
+.gesture-toast{
+  position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-14px);
+  z-index:410;padding:9px 20px;border-radius:999px;
+  background:rgba(62,232,176,0.14);border:1px solid rgba(62,232,176,0.4);color:var(--emerald);
+  font-size:12px;font-weight:700;letter-spacing:0.08em;
+  opacity:0;transition:all .2s;pointer-events:none;
+}
+.gesture-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes corePulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+@keyframes corePulseFast{0%,100%{transform:scale(1);}50%{transform:scale(1.12);}}
+@keyframes ripple{0%{transform:scale(0.85);opacity:0.6;}100%{transform:scale(1.5);opacity:0;}}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.25;}}
+@keyframes wave{0%,100%{transform:scaleY(0.4);}50%{transform:scaleY(1);}}
+@keyframes orbit{from{transform:translate(-50%,-50%) rotate(var(--o)) translateX(var(--r)) rotate(0deg);}to{transform:translate(-50%,-50%) rotate(calc(var(--o) + 360deg)) translateX(var(--r)) rotate(-360deg);}}
+@keyframes highlightPulse{0%,100%{box-shadow:0 0 0 1px var(--emerald), 0 0 20px rgba(62,232,176,0.3);}50%{box-shadow:0 0 0 1px var(--emerald), 0 0 44px rgba(62,232,176,0.6);}}
+@keyframes addPop{0%{transform:scale(1);}40%{transform:scale(1.35);}100%{transform:scale(1);}}
+@keyframes successPop{0%{transform:scale(0.4);}60%{transform:scale(1.12);}100%{transform:scale(1);}}
+@keyframes pointerRipple{0%{transform:scale(1);opacity:0.9;}100%{transform:scale(2.6);opacity:0;}}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:1100px){
+  .menu-grid{grid-template-columns:repeat(3,1fr);}
+}
+@media (max-width:860px){
+  .menu-grid{grid-template-columns:repeat(2,1fr);}
+  .search-wrap{display:none;}
+  .app{padding:0 18px 120px;}
+  .topbar{padding:14px 18px;}
+  .gesture-panel{width:210px;left:14px;top:84px;}
+  .cart-panel{width:100%;max-width:100%;top:auto;height:82vh;border-radius:24px 24px 0 0;border-left:none;border-top:1px solid var(--border-strong);}
+  .cart-panel{transform:translateY(100%);}
+  .cart-panel.open{transform:translateY(0);}
+}
+@media (max-width:560px){
+  .menu-grid{grid-template-columns:repeat(2,1fr);gap:12px;}
+  .food-media{height:120px;font-size:40px;}
+  .hero{padding:44px 12px 28px;}
+  .core-stage{width:170px;height:170px;}
+  .core-ring.r1{width:170px;height:170px;}
+  .core-ring.r2{width:138px;height:138px;}
+  .core-ring.r3{width:106px;height:106px;}
+  .core-orb{width:74px;height:74px;}
+  .jarvis-panel{right:14px;bottom:96px;width:300px;}
+  .jarvis-fab{right:16px;bottom:16px;}
+  .quick-cmd{flex:1 1 100%;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= TOPBAR ================= -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark"></div>
+    <div class="brand-text">
+      <div class="name">JARVIS FOOD</div>
+      <div class="sub">AI ASSISTED DINING</div>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <input id="searchInput" type="text" placeholder="Search menu..." autocomplete="off">
+  </div>
+
+  <div class="topbar-actions">
+    <button class="icon-btn" id="micBtn" title="Voice command" aria-label="Voice command">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    </button>
+    <button class="icon-btn" id="gestureToggleBtn" title="Gesture camera" aria-label="Gesture camera">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+    </button>
+    <button class="icon-btn" id="cartBtn" title="Cart" aria-label="Cart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span class="badge" id="cartBadge" style="display:none;">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- ================= NOTICE STACK ================= -->
+<div class="notice-stack" id="noticeStack"></div>
+
+<div class="app">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="hero-eyebrow"><span class="dot-live"></span> JARVIS ONLINE</div>
+    <h1 id="greetingLine">GOOD AFTERNOON</h1>
+    <p class="big">WHAT WOULD YOU LIKE TO EAT?</p>
+
+    <div class="core-stage" id="coreStage" data-state="online">
+      <div class="core-ring r1"></div>
+      <div class="core-ring r2"></div>
+      <div class="core-ring r3"></div>
+      <div class="core-particles">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="core-orb" id="coreOrb"></div>
+    </div>
+
+    <div class="waveform" id="waveform">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="core-status"><span class="d"></span> <span id="coreStatusText">JARVIS ONLINE</span></div>
+    <div class="jarvis-line" id="jarvisLine">Hello. I'm JARVIS. I can help you choose your meal.</div>
+
+    <div class="hero-controls">
+      <button class="btn btn-primary" id="heroMicBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        Talk to JARVIS
+      </button>
+      <button class="btn btn-ghost" id="heroGestureBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v7"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M6 14v-1a2 2 0 0 0-4 0v3a8 8 0 0 0 8 8h1a8 8 0 0 0 8-8v-3a2 2 0 0 0-4 0"/></svg>
+        Enable Gesture Control
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= CATEGORY BAR ================= -->
+  <nav class="category-bar" id="categoryBar">
+    <button class="chip active" data-cat="all">ALL</button>
+    <button class="chip" data-cat="rice">RICE</button>
+    <button class="chip" data-cat="noodles">NOODLES</button>
+    <button class="chip" data-cat="chicken">CHICKEN</button>
+    <button class="chip" data-cat="seafood">SEAFOOD</button>
+    <button class="chip" data-cat="drinks">DRINKS</button>
+    <button class="chip" data-cat="dessert">DESSERT</button>
+  </nav>
+
+  <!-- ================= MENU ================= -->
+  <div class="section-title">
+    <h2>Menu</h2>
+    <span class="count" id="resultCount">8 items</span>
+  </div>
+  <div class="menu-grid" id="menuGrid"></div>
+
+</div>
+
+<!-- ================= FOOD DETAIL MODAL ================= -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal" id="detailModal">
+    <div class="modal-media" id="modalMedia">
+      <button class="modal-close" id="modalCloseBtn" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <span id="modalEmoji"></span>
+    </div>
+    <div class="modal-body">
+      <div class="modal-cat" id="modalCat"></div>
+      <h3 class="modal-title" id="modalTitle"></h3>
+      <div class="modal-meta">
+        <span class="rating" id="modalRating"></span>
+        <span id="modalSpicyMeta"></span>
+      </div>
+      <p class="modal-desc" id="modalDesc"></p>
+
+      <div class="option-group">
+        <div class="option-label">SIZE</div>
+        <div class="option-pills" id="sizeOptions">
+          <button class="option-pill selected" data-size="Regular" data-extra="0">Regular</button>
+          <button class="option-pill" data-size="Large" data-extra="6000">Large (+Rp 6.000)</button>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <div class="option-label">SPICY LEVEL</div>
+        <div class="option-pills" id="spicyOptions">
+          <button class="option-pill selected" data-spicy="Mild">Mild</button>
+          <button class="option-pill" data-spicy="Medium">Medium</button>
+          <button class="option-pill" data-spicy="Hot">Hot</button>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <div class="option-label">QUANTITY</div>
+        <div class="qty-row">
+          <button class="qty-btn" id="modalQtyMinus">−</button>
+          <span class="qty-val" id="modalQtyVal">1</span>
+          <button class="qty-btn" id="modalQtyPlus">+</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-total">
+          <div class="lbl">TOTAL</div>
+          <div class="val" id="modalTotal">Rp 0</div>
+        </div>
+        <button class="btn-order" id="modalAddBtn">ADD TO ORDER</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CART ================= -->
+<div class="cart-overlay" id="cartOverlay"></div>
+<aside class="cart-panel glass" id="cartPanel">
+  <div class="cart-head">
+    <h2>YOUR ORDER</h2>
+    <button class="icon-btn" id="cartCloseBtn" style="width:34px;height:34px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-summary">
+    <div class="sum-row"><span>Subtotal</span><span id="cartSubtotal">Rp 0</span></div>
+    <div class="sum-row"><span>Tax (10%)</span><span id="cartTax">Rp 0</span></div>
+    <div class="sum-row total"><span>TOTAL</span><span id="cartTotal">Rp 0</span></div>
+    <button class="btn-checkout" id="checkoutBtn" disabled>PLACE ORDER</button>
+  </div>
+</aside>
+
+<!-- ================= SUCCESS ================= -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-box">
+    <div class="success-ring">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h3>Order Confirmed</h3>
+    <p>Your order has been prepared successfully.</p>
+  </div>
+</div>
+
+<!-- ================= JARVIS FLOATING ASSISTANT ================= -->
+<button class="jarvis-fab" id="jarvisFab" aria-label="Open JARVIS assistant">
+  <span class="ping"></span>
+  <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/></svg>
+</button>
+<div class="jarvis-panel glass" id="jarvisPanel">
+  <div class="jarvis-panel-head">
+    <div class="mini-orb"></div>
+    <div><strong>JARVIS</strong><span>How can I help?</span></div>
+  </div>
+  <div class="msg" id="jarvisPanelMsg">Try a quick command below, or use the microphone to talk to me.</div>
+  <div class="quick-cmds">
+    <button class="quick-cmd" data-cmd="show drinks">SHOW DRINKS</button>
+    <button class="quick-cmd" data-cmd="show chicken">SHOW CHICKEN</button>
+    <button class="quick-cmd" data-cmd="recommend dinner">RECOMMEND</button>
+    <button class="quick-cmd" data-cmd="open cart">OPEN CART</button>
+  </div>
+</div>
+
+<!-- ================= VOICE TOAST ================= -->
+<div class="voice-toast glass" id="voiceToast">
+  <span class="tag">LISTENING</span>
+  <span class="txt" id="voiceToastText">...</span>
+</div>
+
+<!-- ================= GESTURE CAMERA PANEL ================= -->
+<div class="gesture-panel glass" id="gesturePanel">
+  <div class="gesture-head" id="gestureHead">
+    <div class="title"><span class="st" id="gestureStatusDot"></span> CAMERA</div>
+    <div class="gesture-head-actions">
+      <button id="gestureMinBtn" title="Minimize">−</button>
+      <button id="gestureCloseBtn" title="Close">✕</button>
+    </div>
+  </div>
+  <div class="gesture-body">
+    <div class="cam-frame" id="camFrame">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <canvas id="camCanvas"></canvas>
+      <div class="cam-placeholder" id="camPlaceholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <span id="camPlaceholderText">Camera inactive</span>
+      </div>
+    </div>
+    <div class="gesture-info">
+      <div class="row"><span class="lbl">Hand</span><span class="val" id="gestureHandStatus">Not detected</span></div>
+      <div class="row"><span class="lbl">Gesture</span><span class="val" id="gestureType">—</span></div>
+    </div>
+    <div class="gesture-hint">Point your index finger to move the pointer. Pinch thumb + index to click.</div>
+  </div>
+</div>
+
+<!-- ================= AIR POINTER ================= -->
+<div class="air-pointer" id="airPointer"><div class="ripple" id="pointerRipple"></div></div>
+<div class="gesture-label" id="gestureLabel">PINCH TO SELECT</div>
+<div class="gesture-toast" id="gestureToast">GESTURE CLICK</div>
+
+<!-- ================= MediaPipe Hands CDN ================= -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   0. GLOBAL STATE
+   ============================================================ */
+const state = {
+  menu: [],
+  activeCategory: 'all',
+  searchTerm: '',
+  cart: [],           // {cartId, itemId, name, price, size, spicy, qty, emoji}
+  currentDetailItem: null,
+  detailSelection: { size:'Regular', extra:0, spicy:'Mild', qty:1 },
+  jarvisState: 'online', // online | listening | thinking | ready | gesture
+  voice: { recognition:null, supported:false, listening:false },
+  gesture: {
+    enabled:false, stream:null, hands:null, camera:null,
+    pointer:{x:0,y:0, smoothX:0, smoothY:0, visible:false},
+    pinchActive:false, lastGestureTime:0, cooldownMs:850,
+    lastWristX:null, swipeLocked:false, palmPause:false,
+    handPresent:false, currentGesture:'-', rafId:null
+  }
+};
+
+const rupiah = new Intl.NumberFormat('id-ID', { style:'currency', currency:'IDR', minimumFractionDigits:0 });
+function formatRp(n){ return rupiah.format(n).replace('IDR','Rp').replace(/\s+/g,' ').trim(); }
+
+/* ============================================================
+   1. MENU DATA
+   ============================================================ */
+function buildMenuData(){
+  state.menu = [
+    { id:1, name:"Nasi Goreng Special", category:"rice", price:28000, rating:4.9, spicy:true,
+      description:"Wok-fried rice tossed with sweet soy, garlic, and shallots, topped with a fried egg and crispy shallots.",
+      emoji:"🍛" },
+    { id:2, name:"Chicken Steak", category:"chicken", price:42000, rating:4.9, spicy:false,
+      description:"Grilled chicken breast glazed in black pepper sauce, served with sautéed vegetables and mash.",
+      emoji:"🍗" },
+    { id:3, name:"Beef Burger", category:"burger", price:35000, rating:4.7, spicy:false,
+      description:"Juicy beef patty with melted cheddar, lettuce and house sauce between a toasted brioche bun.",
+      emoji:"🍔" },
+    { id:4, name:"Chicken Ramen", category:"noodles", price:38000, rating:4.8, spicy:true,
+      description:"Rich miso broth with springy noodles, chashu-style chicken, soft egg, and scallions.",
+      emoji:"🍜" },
+    { id:5, name:"Seafood Fried Rice", category:"seafood", price:45000, rating:4.8, spicy:true,
+      description:"Fragrant fried rice loaded with shrimp, squid, and fish cake in a savory seafood sauce.",
+      emoji:"🍤" },
+    { id:6, name:"Grilled Chicken", category:"chicken", price:40000, rating:4.7, spicy:true,
+      description:"Charcoal-grilled chicken marinated in a smoky spice blend, served with sambal on the side.",
+      emoji:"🍖" },
+    { id:7, name:"Iced Lemon Tea", category:"drinks", price:12000, rating:4.6, spicy:false,
+      description:"Refreshing black tea brewed cold with fresh lemon and a touch of honey.",
+      emoji:"🥤" },
+    { id:8, name:"Chocolate Dessert", category:"dessert", price:20000, rating:4.9, spicy:false,
+      description:"Warm molten chocolate cake with a soft center, dusted with cocoa and served with vanilla ice cream.",
+      emoji:"🍫" }
+  ];
+}
+
+/* ============================================================
+   2. INIT
+   ============================================================ */
+function initApp(){
+  buildMenuData();
+  setGreeting();
+  initMenu();
+  initCategoryBar();
+  initSearch();
+  initModal();
+  initCart();
+  initJarvisPanel();
+  initVoice();
+  initGesture();
+  bindTopbarButtons();
+  setJarvisState('online');
+  jarvisSpeak("Hello. I'm JARVIS. I can help you choose your meal.", true);
+}
+
+function setGreeting(){
+  const h = new Date().getHours();
+  const el = document.getElementById('greetingLine');
+  let g = "GOOD EVENING";
+  if(h < 11) g = "GOOD MORNING";
+  else if(h < 15) g = "GOOD AFTERNOON";
+  else if(h < 18) g = "GOOD AFTERNOON";
+  el.textContent = g;
+}
+
+function initMenu(){ renderMenu(); }
+
+/* ============================================================
+   3. MENU RENDER / FILTER / SEARCH
+   ============================================================ */
+function getFilteredMenu(){
+  return state.menu.filter(item=>{
+    const matchCat = state.activeCategory === 'all' || item.category === state.activeCategory;
+    const matchSearch = !state.searchTerm || item.name.toLowerCase().includes(state.searchTerm) || item.category.toLowerCase().includes(state.searchTerm);
+    return matchCat && matchSearch;
+  });
+}
+
+function renderMenu(){
+  const grid = document.getElementById('menuGrid');
+  const items = getFilteredMenu();
+  document.getElementById('resultCount').textContent = items.length + (items.length===1 ? ' item' : ' items');
+
+  if(items.length === 0){
+    grid.innerHTML = '<div class="empty-state"><h3>No dishes found</h3><p>Try a different search or category.</p></div>';
+    return;
+  }
+
+  grid.innerHTML = items.map(item => `
+    <article class="food-card" data-id="${item.id}" tabindex="0" role="button" aria-label="${item.name}">
+      <div class="food-media">
+        ${item.spicy ? '<span class="spicy-tag">🌶 SPICY</span>' : ''}
+        <span class="rating-tag">★ ${item.rating}</span>
+        <span class="emoji">${item.emoji}</span>
+      </div>
+      <div class="food-body">
+        <div class="food-cat">${item.category.toUpperCase()}</div>
+        <div class="food-name">${item.name}</div>
+        <div class="food-foot">
+          <div class="food-price">${formatRp(item.price)}</div>
+          <button class="add-btn" data-quickadd="${item.id}" aria-label="Add ${item.name} to order">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </article>
+  `).join('');
+
+  // bind card click -> detail modal
+  grid.querySelectorAll('.food-card').forEach(card=>{
+    card.addEventListener('click', (e)=>{
+      if(e.target.closest('.add-btn')) return; // handled separately
+      const id = parseInt(card.dataset.id,10);
+      openFoodDetail(id);
+    });
+    card.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){ openFoodDetail(parseInt(card.dataset.id,10)); }
+    });
+  });
+  // bind quick add
+  grid.querySelectorAll('[data-quickadd]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const id = parseInt(btn.dataset.quickadd,10);
+      const item = state.menu.find(m=>m.id===id);
+      if(item){
+        addToCart(item, { size:'Regular', extra:0, spicy:'Mild', qty:1 });
+        btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
+      }
+    });
+  });
+}
+
+function filterMenu(category){
+  state.activeCategory = category;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active', c.dataset.cat === category));
+  renderMenu();
+}
+
+function searchMenu(term){
+  state.searchTerm = term.trim().toLowerCase();
+  renderMenu();
+}
+
+function initCategoryBar(){
+  document.getElementById('categoryBar').addEventListener('click', (e)=>{
+    const chip = e.target.closest('.chip');
+    if(!chip) return;
+    filterMenu(chip.dataset.cat);
+  });
+}
+
+function initSearch(){
+  const input = document.getElementById('searchInput');
+  input.addEventListener('input', ()=> searchMenu(input.value));
+}
+
+/* ============================================================
+   4. FOOD DETAIL MODAL
+   ============================================================ */
+function initModal(){
+  document.getElementById('modalCloseBtn').addEventListener('click', closeFoodDetail);
+  document.getElementById('detailOverlay').addEventListener('click', (e)=>{
+    if(e.target.id === 'detailOverlay') closeFoodDetail();
+  });
+  document.getElementById('sizeOptions').addEventListener('click', (e)=>{
+    const pill = e.target.closest('.option-pill'); if(!pill) return;
+    document.querySelectorAll('#sizeOptions .option-pill').forEach(p=>p.classList.remove('selected'));
+    pill.classList.add('selected');
+    state.detailSelection.size = pill.dataset.size;
+    state.detailSelection.extra = parseInt(pill.dataset.extra,10);
+    updateModalTotal();
+  });
+  document.getElementById('spicyOptions').addEventListener('click', (e)=>{
+    const pill = e.target.closest('.option-pill'); if(!pill) return;
+    document.querySelectorAll('#spicyOptions .option-pill').forEach(p=>p.classList.remove('selected'));
+    pill.classList.add('selected');
+    state.detailSelection.spicy = pill.dataset.spicy;
+  });
+  document.getElementById('modalQtyMinus').addEventListener('click', ()=>{
+    state.detailSelection.qty = Math.max(1, state.detailSelection.qty - 1);
+    document.getElementById('modalQtyVal').textContent = state.detailSelection.qty;
+    updateModalTotal();
+  });
+  document.getElementById('modalQtyPlus').addEventListener('click', ()=>{
+    state.detailSelection.qty = Math.min(20, state.detailSelection.qty + 1);
+    document.getElementById('modalQtyVal').textContent = state.detailSelection.qty;
+    updateModalTotal();
+  });
+  document.getElementById('modalAddBtn').addEventListener('click', ()=>{
+    if(!state.currentDetailItem) return;
+    addToCart(state.currentDetailItem, {...state.detailSelection});
+    closeFoodDetail();
+  });
+}
+
+function openFoodDetail(id){
+  const item = state.menu.find(m=>m.id===id);
+  if(!item) return;
+  state.currentDetailItem = item;
+  state.detailSelection = { size:'Regular', extra:0, spicy:'Mild', qty:1 };
+
+  document.getElementById('modalEmoji').textContent = item.emoji;
+  document.getElementById('modalMedia').style.fontSize = '';
+  document.getElementById('modalCat').textContent = item.category.toUpperCase();
+  document.getElementById('modalTitle').textContent = item.name;
+  document.getElementById('modalRating').textContent = '★ ' + item.rating;
+  document.getElementById('modalSpicyMeta').textContent = item.spicy ? '🌶 Spicy available' : 'Non-spicy';
+  document.getElementById('modalDesc').textContent = item.description;
+
+  document.querySelectorAll('#sizeOptions .option-pill').forEach((p,i)=>p.classList.toggle('selected', i===0));
+  document.querySelectorAll('#spicyOptions .option-pill').forEach((p,i)=>p.classList.toggle('selected', i===0));
+  document.getElementById('modalQtyVal').textContent = '1';
+  updateModalTotal();
+
+  document.getElementById('detailOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeFoodDetail(){
+  document.getElementById('detailOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  state.currentDetailItem = null;
+}
+
+function updateModalTotal(){
+  if(!state.currentDetailItem) return;
+  const unit = state.currentDetailItem.price + state.detailSelection.extra;
+  const total = unit * state.detailSelection.qty;
+  document.getElementById('modalTotal').textContent = formatRp(total);
+}
+
+/* ============================================================
+   5. CART
+   ============================================================ */
+function initCart(){
+  document.getElementById('cartBtn').addEventListener('click', openCart);
+  document.getElementById('cartCloseBtn').addEventListener('click', closeCart);
+  document.getElementById('cartOverlay').addEventListener('click', closeCart);
+  document.getElementById('checkoutBtn').addEventListener('click', checkout);
+  updateCart();
+}
+
+function addToCart(item, opts){
+  const existing = state.cart.find(c=>
+    c.itemId === item.id && c.size === opts.size && c.spicy === opts.spicy
+  );
+  if(existing){
+    existing.qty += opts.qty;
+  } else {
+    state.cart.push({
+      cartId: 'c'+Date.now()+Math.random().toString(16).slice(2),
+      itemId: item.id,
+      name: item.name,
+      emoji: item.emoji,
+      unitPrice: item.price + opts.extra,
+      size: opts.size,
+      spicy: opts.spicy,
+      qty: opts.qty
+    });
+  }
+  updateCart();
+  jarvisSpeak(`${item.name} has been added to your order.`);
+  flashOrbPulse();
+}
+
+function removeFromCart(cartId){
+  state.cart = state.cart.filter(c=>c.cartId !== cartId);
+  updateCart();
+}
+
+function changeQty(cartId, delta){
+  const line = state.cart.find(c=>c.cartId===cartId);
+  if(!line) return;
+  line.qty += delta;
+  if(line.qty <= 0){ removeFromCart(cartId); return; }
+  updateCart();
+}
+
+function calculateTotal(){
+  const subtotal = state.cart.reduce((s,c)=> s + c.unitPrice * c.qty, 0);
+  const tax = Math.round(subtotal * 0.10);
+  const total = subtotal + tax;
+  return { subtotal, tax, total };
+}
+
+function updateCart(){
+  const wrap = document.getElementById('cartItems');
+  const count = state.cart.reduce((s,c)=>s+c.qty,0);
+  const badge = document.getElementById('cartBadge');
+  badge.textContent = count;
+  badge.style.display = count > 0 ? 'flex' : 'none';
+
+  if(state.cart.length === 0){
+    wrap.innerHTML = '<div class="cart-empty"><div class="ic">🛒</div><div>Your order is empty.<br>Add something delicious.</div></div>';
+  } else {
+    wrap.innerHTML = state.cart.map(c=>`
+      <div class="cart-item" data-cart-id="${c.cartId}">
+        <div class="thumb">${c.emoji}</div>
+        <div class="info">
+          <div class="name">${c.name}</div>
+          <div class="opt">${c.size} · ${c.spicy}</div>
+          <div class="row">
+            <div class="stepper">
+              <button data-act="minus" aria-label="Decrease quantity">−</button>
+              <span class="n">${c.qty}</span>
+              <button data-act="plus" aria-label="Increase quantity">+</button>
+            </div>
+            <div class="price">${formatRp(c.unitPrice * c.qty)}</div>
+          </div>
+          <button class="remove-btn" data-act="remove">Remove</button>
+        </div>
+      </div>
+    `).join('');
+
+    wrap.querySelectorAll('.cart-item').forEach(row=>{
+      const id = row.dataset.cartId;
+      row.querySelector('[data-act="plus"]').addEventListener('click', ()=>changeQty(id,1));
+      row.querySelector('[data-act="minus"]').addEventListener('click', ()=>changeQty(id,-1));
+      row.querySelector('[data-act="remove"]').addEventListener('click', ()=>removeFromCart(id));
+    });
+  }
+
+  const { subtotal, tax, total } = calculateTotal();
+  document.getElementById('cartSubtotal').textContent = formatRp(subtotal);
+  document.getElementById('cartTax').textContent = formatRp(tax);
+  document.getElementById('cartTotal').textContent = formatRp(total);
+  document.getElementById('checkoutBtn').disabled = state.cart.length === 0;
+}
+
+function openCart(){
+  document.getElementById('cartPanel').classList.add('open');
+  document.getElementById('cartOverlay').classList.add('open');
+}
+function closeCart(){
+  document.getElementById('cartPanel').classList.remove('open');
+  document.getElementById('cartOverlay').classList.remove('open');
+}
+
+function checkout(){
+  if(state.cart.length === 0) return;
+  document.getElementById('successOverlay').classList.add('open');
+  jarvisSpeak("Your order has been prepared successfully.");
+  setTimeout(()=>{
+    document.getElementById('successOverlay').classList.remove('open');
+    state.cart = [];
+    updateCart();
+    closeCart();
+  }, 2200);
+}
+
+function clearOrder(){
+  state.cart = [];
+  updateCart();
+}
+
+/* ============================================================
+   6. JARVIS CORE / STATE / SPEECH
+   ============================================================ */
+function setJarvisState(newState){
+  state.jarvisState = newState;
+  const stage = document.getElementById('coreStage');
+  const statusText = document.getElementById('coreStatusText');
+  const waveform = document.getElementById('waveform');
+
+  const map = {
+    online:  { attr:'online',   label:'JARVIS ONLINE' },
+    listening:{ attr:'listening', label:'JARVIS LISTENING...' },
+    thinking:{ attr:'thinking', label:'JARVIS THINKING...' },
+    ready:   { attr:'online',   label:'JARVIS READY' },
+    gesture: { attr:'gesture',  label:'GESTURE MODE ACTIVE' }
+  };
+  const cfg = map[newState] || map.online;
+  stage.setAttribute('data-state', cfg.attr);
+  statusText.textContent = cfg.label;
+  waveform.classList.toggle('active', newState === 'listening');
+}
+
+let speakQueueTimer = null;
+function jarvisSpeak(text, silent){
+  const line = document.getElementById('jarvisLine');
+  const panelMsg = document.getElementById('jarvisPanelMsg');
+  clearTimeout(speakQueueTimer);
+
+  // typing animation
+  line.innerHTML = '';
+  panelMsg.textContent = text;
+  let i = 0;
+  const cursor = '<span class="cursor"></span>';
+  function typeStep(){
+    line.innerHTML = text.slice(0,i) + cursor;
+    i++;
+    if(i <= text.length){
+      speakQueueTimer = setTimeout(typeStep, 14);
+    } else {
+      line.innerHTML = text;
+    }
+  }
+  typeStep();
+
+  // brief thinking->ready pulse
+  if(!silent){
+    setJarvisState('thinking');
+    setTimeout(()=> setJarvisState('online'), 500);
+  }
+
+  // Text-to-speech (best-effort, non-blocking)
+  try{
+    if('speechSynthesis' in window){
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 1.02; utter.pitch = 0.95; utter.volume = 0.9;
+      window.speechSynthesis.speak(utter);
+    }
+  }catch(err){ /* speech synthesis unsupported - fail silently */ }
+}
+
+function flashOrbPulse(){
+  const orb = document.getElementById('coreOrb');
+  orb.style.animation = 'none';
+  void orb.offsetWidth;
+  orb.style.animation = '';
+}
+
+/* ============================================================
+   7. NOTICE / TOAST HELPERS
+   ============================================================ */
+function showNotice(msg, type){
+  const stack = document.getElementById('noticeStack');
+  const n = document.createElement('div');
+  n.className = 'notice glass' + (type ? ' ' + type : '');
+  n.innerHTML = `<span class="dot"></span><span>${msg}</span>`;
+  stack.appendChild(n);
+  requestAnimationFrame(()=> n.classList.add('show'));
+  setTimeout(()=>{
+    n.classList.remove('show');
+    setTimeout(()=> n.remove(), 350);
+  }, 3200);
+}
+
+/* ============================================================
+   8. TOPBAR BUTTON BINDINGS
+   ============================================================ */
+function bindTopbarButtons(){
+  document.getElementById('micBtn').addEventListener('click', toggleVoice);
+  document.getElementById('heroMicBtn').addEventListener('click', toggleVoice);
+  document.getElementById('gestureToggleBtn').addEventListener('click', toggleGesturePanel);
+  document.getElementById('heroGestureBtn').addEventListener('click', ()=>{
+    toggleGesturePanel();
+  });
+}
+
+/* ============================================================
+   9. VOICE COMMAND
+   ============================================================ */
+function initVoice(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    state.voice.supported = false;
+    showNotice('Voice command is not supported in this browser. All other features still work.', 'warn');
+    return;
+  }
+  try{
+    const recog = new SR();
+    recog.continuous = false;
+    recog.interimResults = true;
+    recog.lang = 'en-US';
+
+    recog.onstart = ()=>{
+      state.voice.listening = true;
+      setJarvisState('listening');
+      document.getElementById('micBtn').classList.add('active');
+      document.getElementById('voiceToast').classList.add('open');
+      document.getElementById('voiceToastText').textContent = '...';
+    };
+    recog.onresult = (e)=>{
+      let transcript = '';
+      for(let i=0;i<e.results.length;i++){ transcript += e.results[i][0].transcript; }
+      document.getElementById('voiceToastText').textContent = transcript;
+      if(e.results[e.results.length-1].isFinal){
+        processVoiceCommand(transcript.trim());
+      }
+    };
+    recog.onerror = (e)=>{
+      if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
+        showNotice('Microphone access was denied. You can still use touch and mouse.', 'warn');
+      }
+      stopVoiceUI();
+    };
+    recog.onend = ()=>{ stopVoiceUI(); };
+
+    state.voice.recognition = recog;
+    state.voice.supported = true;
+  }catch(err){
+    state.voice.supported = false;
+    showNotice('Voice command could not be initialized.', 'warn');
+  }
+}
+
+function stopVoiceUI(){
+  state.voice.listening = false;
+  document.getElementById('micBtn').classList.remove('active');
+  setTimeout(()=> document.getElementById('voiceToast').classList.remove('open'), 900);
+  if(state.jarvisState === 'listening') setJarvisState('online');
+}
+
+function toggleVoice(){
+  if(!state.voice.supported){
+    showNotice('Voice command is not available in this browser.', 'warn');
+    return;
+  }
+  if(state.voice.listening){
+    try{ state.voice.recognition.stop(); }catch(err){}
+    return;
+  }
+  try{
+    state.voice.recognition.start();
+  }catch(err){
+    showNotice('Could not start voice recognition.', 'err');
+  }
+}
+
+function processVoiceCommand(raw){
+  const cmd = raw.toLowerCase();
+  setJarvisState('thinking');
+
+  setTimeout(()=>{
+    if(cmd.includes('drink')){
+      filterMenu('drinks'); jarvisSpeak('Certainly. Showing drinks.');
+    } else if(cmd.includes('chicken') && !cmd.includes('add')){
+      filterMenu('chicken'); jarvisSpeak('Certainly. Showing chicken.');
+    } else if(cmd.includes('noodle') || cmd.includes('ramen')){
+      filterMenu('noodles'); jarvisSpeak('Certainly. Showing noodles.');
+    } else if(cmd.includes('seafood')){
+      filterMenu('seafood'); jarvisSpeak('Certainly. Showing seafood.');
+    } else if(cmd.includes('dessert')){
+      filterMenu('dessert'); jarvisSpeak('Certainly. Showing dessert.');
+    } else if(cmd.includes('rice')){
+      filterMenu('rice'); jarvisSpeak('Certainly. Showing rice.');
+    } else if(cmd.includes('spicy')){
+      showSpicyOnly(); jarvisSpeak('Showing spicy dishes on the menu.');
+    } else if(cmd.includes('recommend')){
+      recommendDinner();
+    } else if(cmd.includes('clear')){
+      clearOrder(); jarvisSpeak('Your order has been cleared.');
+    } else if(cmd.includes('open cart') || cmd.includes('show cart')){
+      openCart(); jarvisSpeak('Opening your cart.');
+    } else if(cmd.includes('checkout') || cmd.includes('place order')){
+      if(state.cart.length===0){ jarvisSpeak("Your cart is empty. Please add an item first."); }
+      else { openCart(); checkout(); }
+    } else if(cmd.includes('add')){
+      handleAddByVoice(cmd);
+    } else {
+      jarvisSpeak("I didn't catch a command I recognize. Try, show drinks, or recommend dinner.");
+    }
+  }, 350);
+}
+
+function showSpicyOnly(){
+  state.activeCategory = 'all';
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active', c.dataset.cat==='all'));
+  const grid = document.getElementById('menuGrid');
+  const items = state.menu.filter(m=>m.spicy);
+  document.getElementById('resultCount').textContent = items.length + ' items';
+  grid.innerHTML = items.map(item => `
+    <article class="food-card" data-id="${item.id}" tabindex="0">
+      <div class="food-media"><span class="spicy-tag">🌶 SPICY</span><span class="rating-tag">★ ${item.rating}</span><span class="emoji">${item.emoji}</span></div>
+      <div class="food-body">
+        <div class="food-cat">${item.category.toUpperCase()}</div>
+        <div class="food-name">${item.name}</div>
+        <div class="food-foot"><div class="food-price">${formatRp(item.price)}</div>
+        <button class="add-btn" data-quickadd="${item.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>
+      </div>
+    </article>`).join('');
+  grid.querySelectorAll('.food-card').forEach(card=>{
+    card.addEventListener('click',(e)=>{ if(e.target.closest('.add-btn'))return; openFoodDetail(parseInt(card.dataset.id,10)); });
+  });
+  grid.querySelectorAll('[data-quickadd]').forEach(btn=>{
+    btn.addEventListener('click',(e)=>{ e.stopPropagation(); const item=state.menu.find(m=>m.id===parseInt(btn.dataset.quickadd,10)); if(item) addToCart(item,{size:'Regular',extra:0,spicy:'Mild',qty:1}); });
+  });
+}
+
+function handleAddByVoice(cmd){
+  const found = state.menu.find(m => cmd.includes(m.name.toLowerCase()) || cmd.includes(m.name.toLowerCase().split(' ')[0]));
+  if(found){
+    addToCart(found, {size:'Regular', extra:0, spicy:'Mild', qty:1});
+  } else {
+    jarvisSpeak("I couldn't find that dish on the menu. Please try another name.");
+  }
+}
+
+function recommendDinner(){
+  const best = [...state.menu].sort((a,b)=> b.rating - a.rating)[0];
+  jarvisSpeak(`I recommend the ${best.name}. It has a ${best.rating} rating and is one of our popular choices.`);
+  filterMenu('all');
+  searchMenu('');
+  document.getElementById('searchInput').value='';
+  setTimeout(()=>{
+    const card = document.querySelector(`.food-card[data-id="${best.id}"]`);
+    if(card){
+      card.scrollIntoView({ behavior:'smooth', block:'center' });
+      card.classList.add('highlighted');
+      setTimeout(()=> card.classList.remove('highlighted'), 3300);
+    }
+  }, 120);
+}
+
+/* ============================================================
+   10. JARVIS COMMAND PANEL (floating assistant)
+   ============================================================ */
+function initJarvisPanel(){
+  const fab = document.getElementById('jarvisFab');
+  const panel = document.getElementById('jarvisPanel');
+  fab.addEventListener('click', ()=> panel.classList.toggle('open'));
+  document.addEventListener('click', (e)=>{
+    if(!panel.contains(e.target) && !fab.contains(e.target)){
+      panel.classList.remove('open');
+    }
+  });
+  panel.querySelectorAll('.quick-cmd').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      processVoiceCommand(btn.dataset.cmd);
+    });
+  });
+}
+
+/* ============================================================
+   11. GESTURE CONTROL — CAMERA, HAND TRACKING, AIR POINTER
+   ============================================================ */
+function toggleGesturePanel(){
+  const panel = document.getElementById('gesturePanel');
+  const isOpen = panel.classList.contains('open');
+  if(isOpen){
+    stopCamera();
+    panel.classList.remove('open');
+  } else {
+    panel.classList.add('open');
+    startCamera();
+  }
+}
+
+function initGesture(){
+  document.getElementById('gestureCloseBtn').addEventListener('click', ()=>{
+    stopCamera();
+    document.getElementById('gesturePanel').classList.remove('open');
+  });
+  document.getElementById('gestureMinBtn').addEventListener('click', ()=>{
+    document.getElementById('gesturePanel').classList.toggle('minimized');
+  });
+  makeDraggable(document.getElementById('gesturePanel'), document.getElementById('gestureHead'));
+}
+
+function makeDraggable(panel, handle){
+  let isDown=false, offX=0, offY=0;
+  handle.addEventListener('mousedown', (e)=>{
+    isDown = true;
+    const rect = panel.getBoundingClientRect();
+    offX = e.clientX - rect.left; offY = e.clientY - rect.top;
+    panel.style.right = 'auto';
+    document.body.style.userSelect='none';
+  });
+  window.addEventListener('mousemove', (e)=>{
+    if(!isDown) return;
+    let x = e.clientX - offX, y = e.clientY - offY;
+    x = Math.max(6, Math.min(window.innerWidth - panel.offsetWidth - 6, x));
+    y = Math.max(6, Math.min(window.innerHeight - panel.offsetHeight - 6, y));
+    panel.style.left = x+'px'; panel.style.top = y+'px';
+  });
+  window.addEventListener('mouseup', ()=>{ isDown=false; document.body.style.userSelect=''; });
+  // touch support
+  handle.addEventListener('touchstart', (e)=>{
+    isDown = true;
+    const t = e.touches[0];
+    const rect = panel.getBoundingClientRect();
+    offX = t.clientX - rect.left; offY = t.clientY - rect.top;
+    panel.style.right = 'auto';
+  }, {passive:true});
+  window.addEventListener('touchmove', (e)=>{
+    if(!isDown) return;
+    const t = e.touches[0];
+    let x = t.clientX - offX, y = t.clientY - offY;
+    x = Math.max(6, Math.min(window.innerWidth - panel.offsetWidth - 6, x));
+    y = Math.max(6, Math.min(window.innerHeight - panel.offsetHeight - 6, y));
+    panel.style.left = x+'px'; panel.style.top = y+'px';
+  }, {passive:true});
+  window.addEventListener('touchend', ()=>{ isDown=false; });
+}
+
+async function startCamera(){
+  const g = state.gesture;
+  if(g.enabled) return;
+
+  const placeholder = document.getElementById('camPlaceholder');
+  const placeholderText = document.getElementById('camPlaceholderText');
+  placeholder.style.display = 'flex';
+  placeholderText.textContent = 'Requesting camera access...';
+
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({ video:{ width:320, height:240, facingMode:'user' }, audio:false });
+    g.stream = stream;
+    const video = document.getElementById('camVideo');
+    video.srcObject = stream;
+    await video.play().catch(()=>{});
+
+    placeholder.style.display = 'none';
+
+    // Try initializing MediaPipe Hands
+    const ok = await initMediaPipeHands();
+    if(!ok){
+      showNotice('Hand tracking library failed to load. Camera preview only — please use mouse or touch.', 'warn');
+      placeholder.style.display = 'flex';
+      placeholderText.textContent = 'Hand tracking unavailable';
+      return;
+    }
+
+    g.enabled = true;
+    document.getElementById('gestureToggleBtn').classList.add('active');
+    document.getElementById('gestureStatusDot').classList.add('on');
+    document.getElementById('airPointer').classList.add('visible');
+    setJarvisState('gesture');
+    jarvisSpeak('Gesture control activated.');
+    showNotice('Gesture control is active. Point your index finger to move the cursor.');
+  }catch(err){
+    placeholder.style.display = 'flex';
+    if(err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')){
+      placeholderText.textContent = 'Camera access denied';
+      showNotice('Camera access was denied. You can still use mouse and touch normally.', 'warn');
+    } else {
+      placeholderText.textContent = 'Camera unavailable';
+      showNotice('Could not access the camera on this device.', 'warn');
+    }
+  }
+}
+
+function stopCamera(){
+  const g = state.gesture;
+  if(g.stream){
+    g.stream.getTracks().forEach(t=>t.stop());
+    g.stream = null;
+  }
+  if(g.camera && g.camera.stop){ try{ g.camera.stop(); }catch(e){} }
+  g.camera = null;
+  if(g.rafId){ cancelAnimationFrame(g.rafId); g.rafId = null; }
+  g.enabled = false;
+  g.handPresent = false;
+  g.pointer.visible = false;
+
+  document.getElementById('gestureToggleBtn').classList.remove('active');
+  document.getElementById('gestureStatusDot').classList.remove('on');
+  document.getElementById('airPointer').classList.remove('visible');
+  document.getElementById('gestureHandStatus').textContent = 'Not detected';
+  document.getElementById('gestureType').textContent = '—';
+  document.getElementById('camPlaceholder').style.display = 'flex';
+  document.getElementById('camPlaceholderText').textContent = 'Camera inactive';
+
+  if(state.jarvisState === 'gesture') setJarvisState('online');
+}
+
+async function initMediaPipeHands(){
+  try{
+    if(typeof Hands === 'undefined'){
+      // give CDN a brief moment in case of slow parse
+      await new Promise(r=>setTimeout(r, 400));
+      if(typeof Hands === 'undefined') return false;
+    }
+    const video = document.getElementById('camVideo');
+    const canvas = document.getElementById('camCanvas');
+    canvas.width = 320; canvas.height = 240;
+    const ctx = canvas.getContext('2d');
+
+    const hands = new Hands({ locateFile:(file)=> `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}` });
+    hands.setOptions({
+      maxNumHands: 1,
+      modelComplexity: 0,
+      minDetectionConfidence: 0.6,
+      minTrackingConfidence: 0.5
+    });
+    hands.onResults((results)=> processHandTracking(results, ctx, canvas));
+    state.gesture.hands = hands;
+
+    if(typeof Camera !== 'undefined'){
+      const camera = new Camera(video, {
+        onFrame: async ()=>{ try{ await hands.send({ image: video }); }catch(e){} },
+        width: 320, height: 240
+      });
+      camera.start();
+      state.gesture.camera = camera;
+    } else {
+      // fallback manual loop
+      const loop = async ()=>{
+        if(!state.gesture.enabled && !state.gesture.stream) return;
+        try{ await hands.send({ image: video }); }catch(e){}
+        state.gesture.rafId = requestAnimationFrame(loop);
+      };
+      state.gesture.rafId = requestAnimationFrame(loop);
+    }
+    return true;
+  }catch(err){
+    return false;
+  }
+}
+
+/* ---------- hand tracking processing ---------- */
+function processHandTracking(results, ctx, canvas){
+  ctx.save();
+  ctx.clearRect(0,0,canvas.width, canvas.height);
+
+  const hasHand = results.multiHandLandmarks && results.multiHandLandmarks.length > 0;
+  document.getElementById('gestureHandStatus').textContent = hasHand ? 'Detected' : 'Not detected';
+
+  if(!hasHand){
+    if(state.gesture.handPresent){
+      state.gesture.handPresent = false;
+    }
+    ctx.restore();
+    document.getElementById('gestureType').textContent = '—';
+    hideAirPointer();
+    return;
+  }
+
+  if(!state.gesture.handPresent){
+    state.gesture.handPresent = true;
+    jarvisSpeak('Hand detected.', true);
+  }
+
+  const lm = results.multiHandLandmarks[0];
+
+  // draw simple landmark dots
+  ctx.fillStyle = 'rgba(62,232,176,0.9)';
+  lm.forEach(pt=>{
+    ctx.beginPath();
+    ctx.arc(pt.x*canvas.width, pt.y*canvas.height, 2.4, 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.restore();
+
+  const gesture = detectGesture(lm);
+  document.getElementById('gestureType').textContent = gesture.label;
+
+  if(gesture.type === 'open_palm'){
+    state.gesture.palmPause = true;
+    hideAirPointer();
+    return;
+  }
+  state.gesture.palmPause = false;
+
+  // index fingertip -> pointer mapping (landmark 8)
+  const tip = lm[8];
+  updateAirPointer(tip.x, tip.y);
+
+  if(gesture.type === 'pinch'){
+    handleGestureClick();
+  } else if(gesture.type === 'swipe_left'){
+    handleSwipe('left');
+  } else if(gesture.type === 'swipe_right'){
+    handleSwipe('right');
+  } else if(gesture.type === 'thumbs_up'){
+    showGestureStatus('CONFIRM');
+  }
+}
+
+/* ---------- gesture detection ---------- */
+function dist(a,b){ return Math.hypot(a.x-b.x, a.y-b.y); }
+
+function detectGesture(lm){
+  const thumbTip = lm[4], indexTip = lm[8], middleTip = lm[12], ringTip = lm[16], pinkyTip = lm[20];
+  const indexMcp = lm[5], middleMcp = lm[9], ringMcp = lm[13], pinkyMcp = lm[17], wrist = lm[0];
+
+  // Pinch: thumb tip close to index tip
+  const pinchDist = dist(thumbTip, indexTip);
+  const g = state.gesture;
+
+  // Open palm: all fingertips extended far from wrist & spread
+  const fingersExtended = [indexTip, middleTip, ringTip, pinkyTip].every(tip => dist(tip, wrist) > 0.28);
+  const thumbExtended = dist(thumbTip, wrist) > 0.18;
+
+  if(fingersExtended && thumbExtended && pinchDist > 0.12){
+    return { type:'open_palm', label:'OPEN PALM' };
+  }
+
+  // Thumbs up: thumb tip above (smaller y) than thumb base and other fingers curled
+  const fingersCurled = [indexTip, middleTip, ringTip, pinkyTip].every((tip,i)=>{
+    const mcp = [indexMcp, middleMcp, ringMcp, pinkyMcp][i];
+    return dist(tip, wrist) < dist(mcp, wrist) + 0.05;
+  });
+  if(fingersCurled && (wrist.y - thumbTip.y) > 0.12){
+    return { type:'thumbs_up', label:'THUMBS UP' };
+  }
+
+  // Pinch: thumb + index close together
+  if(pinchDist < 0.055){
+    return { type:'pinch', label:'PINCH' };
+  }
+
+  // Swipe: track wrist x movement across frames
+  if(g.lastWristX !== null){
+    const dx = wrist.x - g.lastWristX;
+    if(!g.swipeLocked && Math.abs(dx) > 0.045){
+      g.swipeLocked = true;
+      g.lastWristX = wrist.x;
+      setTimeout(()=> g.swipeLocked = false, 600);
+      return { type: dx > 0 ? 'swipe_left' : 'swipe_right', label: dx > 0 ? 'SWIPE LEFT' : 'SWIPE RIGHT' };
+      // note: camera mirrored, so positive dx (raw) visually reads as leftward hand motion
+    }
+  }
+  g.lastWristX = wrist.x;
+
+  return { type:'index_point', label:'INDEX POINT' };
+}
+
+/* ---------- air pointer ---------- */
+function updateAirPointer(nx, ny){
+  const g = state.gesture;
+  // Mirror x because video is mirrored (scaleX(-1)) for natural interaction
+  const mirroredX = 1 - nx;
+
+  // Map normalized camera coords to viewport, with slight margin expansion for easier reach
+  const marginX = 0.12, marginY = 0.10;
+  const mapped = (v, margin)=> Math.min(1, Math.max(0, (v - margin) / (1 - margin*2)));
+  const targetX = mapped(mirroredX, marginX) * window.innerWidth;
+  const targetY = mapped(ny, marginY) * window.innerHeight;
+
+  // smoothing (low-pass filter)
+  const smoothing = 0.35;
+  if(!g.pointer.visible){
+    g.pointer.smoothX = targetX;
+    g.pointer.smoothY = targetY;
+  } else {
+    g.pointer.smoothX += (targetX - g.pointer.smoothX) * smoothing;
+    g.pointer.smoothY += (targetY - g.pointer.smoothY) * smoothing;
+  }
+  g.pointer.x = g.pointer.smoothX;
+  g.pointer.y = g.pointer.smoothY;
+  g.pointer.visible = true;
+
+  const el = document.getElementById('airPointer');
+  el.classList.add('visible');
+  el.style.left = g.pointer.x + 'px';
+  el.style.top = g.pointer.y + 'px';
+
+  // hover detection on clickable elements
+  const target = document.elementFromPoint(g.pointer.x, g.pointer.y);
+  clearHoverStates();
+  const clickable = target ? target.closest('.food-card, .add-btn, .chip, .option-pill, .btn, .btn-order, .qty-btn, .icon-btn, .quick-cmd, .modal-close, .cart-item .stepper button') : null;
+  const label = document.getElementById('gestureLabel');
+  if(clickable){
+    clickable.classList.add('gesture-hover');
+    label.style.left = g.pointer.x + 'px';
+    label.style.top = g.pointer.y + 'px';
+    label.classList.add('show');
+  } else {
+    label.classList.remove('show');
+  }
+}
+
+function hideAirPointer(){
+  state.gesture.pointer.visible = false;
+  document.getElementById('airPointer').classList.remove('visible');
+  document.getElementById('gestureLabel').classList.remove('show');
+  clearHoverStates();
+}
+
+function clearHoverStates(){
+  document.querySelectorAll('.gesture-hover').forEach(el=> el.classList.remove('gesture-hover'));
+}
+
+/* ---------- pinch click (anti double-click) ---------- */
+function handleGestureClick(){
+  const g = state.gesture;
+  const now = performance.now();
+  if(now - g.lastGestureTime < g.cooldownMs) return; // cooldown guard
+  if(g.pinchActive) return; // already mid-pinch
+  g.pinchActive = true;
+  g.lastGestureTime = now;
+
+  const pointerEl = document.getElementById('airPointer');
+  pointerEl.classList.add('pinching');
+  const ripple = document.getElementById('pointerRipple');
+  ripple.classList.remove('go'); void ripple.offsetWidth; ripple.classList.add('go');
+
+  const target = document.elementFromPoint(g.pointer.x, g.pointer.y);
+  const clickable = target ? target.closest('.food-card, .add-btn, .chip, .option-pill, .btn, .btn-order, .qty-btn, .icon-btn, .quick-cmd, .modal-close, .cart-item .stepper button, .modal-close') : null;
+
+  showGestureStatus('GESTURE CLICK');
+
+  if(clickable){
+    clickable.click();
+    jarvisSpeak('Selection confirmed.', true);
+  }
+
+  setTimeout(()=>{
+    pointerEl.classList.remove('pinching');
+    g.pinchActive = false;
+  }, 260);
+}
+
+/* ---------- swipe: change category ---------- */
+function handleSwipe(direction){
+  const g = state.gesture;
+  const now = performance.now();
+  if(now - (g.lastSwipeTime||0) < 900) return;
+  g.lastSwipeTime = now;
+
+  const cats = ['all','rice','noodles','chicken','seafood','drinks','dessert'];
+  let idx = cats.indexOf(state.activeCategory);
+  if(idx === -1) idx = 0;
+  idx = direction === 'right' ? Math.min(cats.length-1, idx+1) : Math.max(0, idx-1);
+  filterMenu(cats[idx]);
+  showGestureStatus(direction === 'right' ? 'NEXT CATEGORY' : 'PREVIOUS CATEGORY');
+}
+
+/* ---------- gesture status toast ---------- */
+let gestureToastTimer = null;
+function showGestureStatus(text){
+  const toast = document.getElementById('gestureToast');
+  toast.textContent = text;
+  toast.classList.add('show');
+  clearTimeout(gestureToastTimer);
+  gestureToastTimer = setTimeout(()=> toast.classList.remove('show'), 900);
+}
+
+/* ============================================================
+   12. GLOBAL ERROR SAFETY NET
+   ============================================================ */
+window.addEventListener('error', function(e){
+  // Prevent raw JS errors from surfacing to the user; app keeps working.
+  console.error('App error handled:', e.error || e.message);
+});
+window.addEventListener('unhandledrejection', function(e){
+  console.error('Unhandled promise rejection handled:', e.reason);
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', initApp);
+
+})();
+</script>
+</body>
+</html>
